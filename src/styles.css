@@ -471,3 +471,6 @@ main { max-width: 1160px; margin: 0 auto; padding: 20px 24px 40px; }
   .card { border: 0; box-shadow: none; }
 }
 .more-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; font-size: .92rem; color: var(--ink-3); }
+.backup-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 6px; }
+.backup-row label.btn { position: relative; cursor: pointer; }
+.backup-row label.btn:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }

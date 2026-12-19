@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { demoLedger, emptyLedger, LEGACY_KEY, loadSession, saveSession, STORAGE_KEY } from '../src/storage'
+import { backupJson, demoLedger, emptyLedger, LEGACY_KEY, loadSession, parseBackup, saveSession, STORAGE_KEY } from '../src/storage'
 import { totals } from '../src/finance'
 
 const today = '2026-06-14'
@@ -70,4 +70,16 @@ it('rejects unknown categories in category limits', () => {
   const store = storage()
   saveSession(store, { mode: 'personal', demo: emptyLedger(), personal: { ...emptyLedger(), categoryBudgets: { Allowance: 100 } } })
   expect(loadSession(store, today).warning).toBeTruthy()
+})
+
+it('round-trips a backup file and rejects anything that is not a valid backup', () => {
+  const ledger = demoLedger(today)
+  expect(parseBackup(backupJson(ledger, today))).toEqual(ledger)
+  expect(parseBackup(backupJson(emptyLedger(), today))).toEqual(emptyLedger())
+  expect(parseBackup('not json')).toBeNull()
+  expect(parseBackup(JSON.stringify(ledger))).toBeNull() // a bare ledger is not a backup file
+  expect(parseBackup(JSON.stringify({ format: 'other-app', ledger }))).toBeNull()
+  const broken = JSON.parse(backupJson(ledger, today))
+  broken.ledger.records[0].paise = -5
+  expect(parseBackup(JSON.stringify(broken))).toBeNull()
 })

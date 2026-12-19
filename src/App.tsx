@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
-import { House, Info, Lightbulb, List, Plus, Target } from 'lucide-react'
+import { Download, House, Info, Lightbulb, List, Plus, Target, Upload } from 'lucide-react'
 import { dateKey, MAX_RECORDS, money } from './finance'
 import type { CategoryBudgets, Filters, Goal, Kind, Ledger, Transaction } from './finance'
-import { demoLedger, loadSession, parseSession, saveSession, STORAGE_KEY } from './storage'
+import { backupJson, demoLedger, loadSession, parseBackup, parseSession, saveSession, STORAGE_KEY } from './storage'
 import type { Session } from './storage'
 import { Home } from './Home'
 import { blankFilters, Coach, History, Plan } from './Pages'
@@ -21,6 +21,7 @@ type Page = typeof pages[number]['id']
 type Popup =
   | { kind: 'transaction'; record?: Transaction; preset?: { kind: Kind; category?: string } }
   | { kind: 'goal' | 'budget' | 'reset' | 'about' }
+  | { kind: 'restore'; ledger: Ledger }
 
 const pageFromHash = (): Page => {
   const id = window.location.hash.replace(/^#\/?/, '')
@@ -127,6 +128,29 @@ export function App() {
     navigate('home')
   }
 
+  function downloadBackup() {
+    const blob = new Blob([backupJson(session.personal, today)], { type: 'application/json' })
+    const url = URL.createObjectURL(blob)
+    Object.assign(document.createElement('a'), { href: url, download: `sanchay-backup-${today}.json` }).click()
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
+    toast.success('Backup downloaded', { description: 'Keep the file somewhere safe, such as your email or a drive.' })
+  }
+
+  async function chooseBackup(file: File | undefined) {
+    if (!file) return
+    const ledger = file.size <= 20_000_000 ? parseBackup(await file.text()) : null
+    if (!ledger) return toast.error('That file is not a Sanchay backup', { description: 'Choose a file downloaded with “Download backup”. Nothing was changed.' })
+    setModal({ kind: 'restore', ledger })
+  }
+
+  function restore(ledger: Ledger) {
+    setFilters(blankFilters)
+    persist({ ...session, mode: 'personal', personal: ledger })
+    setModal(null)
+    toast.success('Backup restored', { description: `${ledger.records.length} ${ledger.records.length === 1 ? 'entry' : 'entries'} are back in your ledger.` })
+    navigate('home')
+  }
+
   const goal = (next: Goal | null) => { updateLedger({ ...ledger, goal: next }); setModal(null); toast.success(next ? 'Savings goal saved' : 'Savings goal removed') }
   const budgets = (budget: number | null, categoryBudgets: CategoryBudgets) => { updateLedger({ ...ledger, budget, categoryBudgets }); setModal(null); toast.success('Budgets saved') }
 
@@ -190,14 +214,25 @@ export function App() {
             <Button size="lg" onClick={() => { persist({ ...session, demo: demoLedger(today) }); setFilters(blankFilters); setModal(null); toast.success('Demo reset') }}>Reset demo</Button>
           </DialogFooter>
         </>}
-        {modal.kind === 'about' && <About />}
+        {modal.kind === 'restore' && <>
+          <DialogHeader><DialogTitle className="sheet-title">Restore this backup?</DialogTitle>
+            <DialogDescription>
+              The backup has {modal.ledger.records.length} {modal.ledger.records.length === 1 ? 'entry' : 'entries'}{modal.ledger.goal ? ` and the goal “${modal.ledger.goal.name}”` : ''}.
+              {session.personal.records.length ? ` It replaces the ${session.personal.records.length} ${session.personal.records.length === 1 ? 'entry' : 'entries'}, goal and budgets in your own ledger now.` : ''} The demo is not affected.
+            </DialogDescription></DialogHeader>
+          <DialogFooter className="form-footer">
+            <Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button>
+            <Button size="lg" onClick={() => restore(modal.ledger)}>Restore</Button>
+          </DialogFooter>
+        </>}
+        {modal.kind === 'about' && <About entries={session.personal.records.length} onBackup={downloadBackup} onRestore={chooseBackup} />}
       </DialogContent>}
     </Dialog>
     <Toaster position="bottom-center" label="Notifications" closeLabel="Dismiss" offset={88} />
   </div>
 }
 
-function About() {
+function About({ entries, onBackup, onRestore }: { entries: number; onBackup: () => void; onRestore: (file: File | undefined) => void }) {
   return <>
     <DialogHeader>
       <DialogTitle className="sheet-title">About Sanchay</DialogTitle>
@@ -206,6 +241,15 @@ function About() {
     <DialogBody className="about">
       <h3>Privacy</h3>
       <p>Your entries are stored only in this browser's local storage. There is no login, server, analytics or paid API. The money coach is fixed, explainable rules that run on this device.</p>
+      <h3>Your data</h3>
+      <p>Clearing this browser’s data deletes your ledger. Download a backup now and then, and restore it on any device.</p>
+      <div className="backup-row">
+        <button type="button" className="btn" onClick={onBackup} disabled={!entries}><Download size={16} aria-hidden="true" />Download backup</button>
+        <label className="btn"><Upload size={16} aria-hidden="true" />Restore from backup
+          <input type="file" accept="application/json,.json" className="sr-only" onChange={event => { onRestore(event.target.files?.[0]); event.target.value = '' }} />
+        </label>
+      </div>
+      {!entries && <p className="muted">Your own ledger is empty, so there is nothing to back up yet.</p>}
       <h3>Credits</h3>
       <p>Interface components built with <strong>Vyrn UI</strong>, an independently developed component library by the creator of Sanchay (MIT licence). The dialogs, notifications, segmented controls, progress bars and buttons are Vyrn components, copied from Vyrn's source; see <code>docs/VYRN.md</code>.</p>
       <ul className="credits">

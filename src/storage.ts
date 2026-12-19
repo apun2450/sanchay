@@ -142,3 +142,21 @@ export function saveSession(storage: Pick<Storage, 'setItem'>, session: Session)
     return false
   }
 }
+
+/** A downloadable copy of one ledger. Plain JSON so it can be read, kept anywhere and restored. */
+export const BACKUP_FORMAT = 'sanchay-backup'
+
+export function backupJson(ledger: Ledger, today: string) {
+  return JSON.stringify({ format: BACKUP_FORMAT, version: 1, exported: today, ledger }, null, 2)
+}
+
+/** Reads a backup file. Everything is validated exactly as saved data is; anything invalid gives null. */
+export function parseBackup(raw: string): Ledger | null {
+  try {
+    const saved: unknown = JSON.parse(raw)
+    if (!isObject(saved) || saved.format !== BACKUP_FORMAT) return null
+    return readLedger(saved.ledger)
+  } catch {
+    return null
+  }
+}
