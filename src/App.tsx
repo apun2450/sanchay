@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { BookText, House, Info, Plus, Sparkles, Target } from 'lucide-react'
-import { dateKey, displayDate, MAX_RECORDS, money } from './finance'
+import { House, Info, Lightbulb, List, Plus, Target } from 'lucide-react'
+import { dateKey, MAX_RECORDS, money } from './finance'
 import type { CategoryBudgets, Filters, Goal, Kind, Ledger, Transaction } from './finance'
 import { demoLedger, loadSession, parseSession, saveSession, STORAGE_KEY } from './storage'
 import type { Session } from './storage'
@@ -13,9 +13,9 @@ import { toast, Toaster } from './vyrn/ui/toast'
 
 const pages = [
   { id: 'home', name: 'Home', icon: House },
-  { id: 'history', name: 'Passbook', icon: BookText },
+  { id: 'history', name: 'History', icon: List },
   { id: 'plan', name: 'Plan', icon: Target },
-  { id: 'coach', name: 'Coach', icon: Sparkles },
+  { id: 'coach', name: 'Coach', icon: Lightbulb },
 ] as const
 type Page = typeof pages[number]['id']
 type Popup =
@@ -101,7 +101,7 @@ export function App() {
     const records = existing ? ledger.records.map(item => item.id === record.id ? record : item) : [record, ...ledger.records]
     updateLedger({ ...ledger, records })
     setModal(null)
-    const label = `${record.kind === 'income' ? '+' : '−'}${money(record.paise)} · ${record.note || record.category}`
+    const label = `${record.note || record.category}, ${record.kind === 'income' ? '+' : '−'}${money(record.paise)}`
     toast.success(existing ? 'Entry updated' : record.kind === 'income' ? 'Income added' : 'Expense added', { description: label })
   }
 
@@ -110,7 +110,7 @@ export function App() {
     updateLedger({ ...ledger, records: ledger.records.filter(item => item.id !== record.id) })
     setModal(null)
     toast('Entry deleted', {
-      description: `${money(record.paise)} · ${record.note || record.category}`,
+      description: `${record.note || record.category}, ${money(record.paise)}`,
       duration: 7000,
       action: { label: 'Undo', onClick: () => setSession(current => {
         const restored = { ...current, [mode]: { ...current[mode], records: current[mode].records.some(item => item.id === record.id) ? current[mode].records : [record, ...current[mode].records] } }
@@ -132,29 +132,30 @@ export function App() {
 
   return <div className="shell">
     <a className="skip-link" href="#main">Skip to content</a>
-    <header className="mast">
-      <div className="mast-inner">
+    <header className="topbar">
+      <div className="topbar-inner">
         <button type="button" className="wordmark" onClick={() => navigate('home')} aria-label="Sanchay home">
-          <img src="/sanchay.svg" width="30" height="30" alt="" />
+          <img src="/sanchay.svg" width="32" height="32" alt="" />
           <span className="wordmark-text">Sanchay</span>
           <span className="wordmark-hi" lang="hi" aria-hidden="true">सञ्चय</span>
         </button>
         <nav className="nav" aria-label="Main">
           {pages.map(({ id, name }) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => navigate(id)}>{name}</button>)}
         </nav>
-        <div className="mast-tools">
-          <time className="dateline" dateTime={today}>{new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(today + 'T00:00:00Z'))}</time>
-          <button type="button" className="icon-btn" onClick={() => setModal({ kind: 'about' })} aria-label="About Sanchay and credits"><Info size={18} aria-hidden="true" /></button>
-          <button type="button" className="btn ink add-desktop" onClick={() => openAdd()}><Plus size={16} aria-hidden="true" />New entry<kbd aria-hidden="true">N</kbd></button>
+        <div className="topbar-tools">
+          <button type="button" className="icon-btn" onClick={() => setModal({ kind: 'about' })} aria-label="About Sanchay and credits"><Info size={20} aria-hidden="true" /></button>
+          <button type="button" className="btn primary add-desktop" onClick={() => openAdd()} title="Shortcut: N"><Plus size={18} aria-hidden="true" />New entry</button>
         </div>
       </div>
     </header>
 
-    <div className={'ledger-strip' + (demo ? ' demo' : '')} role="note">
-      <p>{demo ? <><strong>Demo ledger</strong><span className="strip-more"> · Riya, Class 11 · every name and amount is fictional</span></> : <><strong>Your ledger</strong><span className="strip-more"> · stored only in this browser</span></>}</p>
-      <div>
-        {demo && <button type="button" onClick={() => setModal({ kind: 'reset' })}>Reset demo</button>}
-        <button type="button" onClick={switchMode}>{demo ? 'Switch to my data' : 'View demo'}</button>
+    <div className={'notice' + (demo ? ' demo' : '')} role="note">
+      <p>{demo
+        ? <><strong>Demo mode:</strong> made-up entries for Riya, a Class 11 student.</>
+        : <><strong>Your data:</strong> saved only in this browser, on this device.</>}</p>
+      <div className="notice-actions">
+        {demo && <button type="button" className="btn" onClick={() => setModal({ kind: 'reset' })}>Reset demo</button>}
+        <button type="button" className="btn" onClick={switchMode}>{demo ? 'Switch to my data' : 'View demo'}</button>
       </div>
     </div>
     {warning && <p className="storage-warning" role="alert">{warning}</p>}
@@ -165,7 +166,7 @@ export function App() {
       {page === 'plan' && <Plan ledger={ledger} today={today} onGoal={() => setModal({ kind: 'goal' })} onBudget={() => setModal({ kind: 'budget' })} />}
       {page === 'coach' && <Coach ledger={ledger} today={today} />}
       <footer className="footer">
-        <p>Sanchay · सञ्चय · keeps everything in this browser. No account, no server, no tracking.</p>
+        <p>Sanchay keeps everything in this browser. No account, no server, no tracking.</p>
         <button type="button" className="link" onClick={() => setModal({ kind: 'about' })}>About &amp; credits</button>
       </footer>
     </main>
@@ -206,14 +207,14 @@ function About() {
       <h3>Privacy</h3>
       <p>Your entries are stored only in this browser's local storage. There is no login, server, analytics or paid API. The money coach is fixed, explainable rules that run on this device.</p>
       <h3>Credits</h3>
-      <p>Interface components built with <strong>Vyrn UI</strong>, an independently developed component library by the creator of Sanchay (MIT licence). Dialog, toast, segmented control, progress, number ticker, badge and button are vendored from Vyrn's source; see <code>docs/VYRN.md</code>.</p>
+      <p>Interface components built with <strong>Vyrn UI</strong>, an independently developed component library by the creator of Sanchay (MIT licence). The dialogs, notifications, segmented controls, progress bars and buttons are Vyrn components, copied from Vyrn's source; see <code>docs/VYRN.md</code>.</p>
       <ul className="credits">
         <li><strong>React</strong> and <strong>React DOM</strong>: interface (MIT)</li>
         <li><strong>Radix UI</strong> Dialog and Slot: accessible primitives used by Vyrn (MIT)</li>
         <li><strong>Motion</strong>: animation for Vyrn components (MIT)</li>
         <li><strong>Tailwind CSS</strong>, <strong>clsx</strong>, <strong>tailwind-merge</strong>, <strong>class-variance-authority</strong>: styling of Vyrn components (MIT)</li>
         <li><strong>Lucide</strong>: icons (ISC)</li>
-        <li><strong>Newsreader</strong> by Production Type, <strong>Instrument Sans</strong> by Instrument and <strong>IBM Plex Mono</strong> by IBM, self-hosted through Fontsource (SIL Open Font Licence)</li>
+        <li><strong>Hind</strong> by Indian Type Foundry, self-hosted through Fontsource (SIL Open Font Licence)</li>
         <li><strong>Vite</strong>, <strong>TypeScript</strong>, <strong>Vitest</strong> and <strong>Playwright</strong>: build and tests</li>
         <li>Built with help from <strong>OpenAI Codex</strong> (first version) and <strong>Claude Code</strong> by Anthropic (redesign). No AI runs inside the app.</li>
       </ul>

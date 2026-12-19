@@ -166,7 +166,7 @@ export function BudgetForm({ budget, categoryBudgets, onSave }: {
         <legend className="field-label">Category limits (₹)</legend>
         {categories.expense.map(category => <label key={category} className="limit-row">
           <span><CategoryIcon category={category} size={16} />{category}</span>
-          <input inputMode="decimal" maxLength={14} placeholder="—" aria-label={`${category} limit`} value={limits[category]}
+          <input inputMode="decimal" maxLength={14} placeholder="No limit" aria-label={`${category} limit`} value={limits[category]}
             onChange={event => setLimits({ ...limits, [category]: event.target.value })} />
         </label>)}
       </fieldset>

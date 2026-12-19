@@ -5,7 +5,7 @@ import { TrendChart } from './Charts'
 import { GoalPanel, Notes } from './Home'
 import { Progress } from './vyrn/ui/progress'
 import { SegmentedControl } from './vyrn/ui/segmented-control'
-import { CategoryIcon, Passbook } from './ui'
+import { CategoryIcon, TransactionList } from './ui'
 
 export const blankFilters: Filters = { category: '', from: '', to: '', query: '', kind: '' }
 const kindItems = [{ value: '', label: 'All' }, { value: 'expense', label: 'Spent' }, { value: 'income', label: 'Received' }]
@@ -34,7 +34,7 @@ export function History({ ledger, today, filters, setFilters, onOpen }: {
 
   return <div className="page page-narrow">
     <header className="page-head">
-      <div><p className="kicker">Every entry, newest first</p><h1>Passbook</h1></div>
+      <div><h1>History</h1><p>Every entry, newest first. Tap one to edit or delete it.</p></div>
       <button type="button" className="btn" onClick={exportCsv} disabled={!matches.length}><Download size={15} aria-hidden="true" />Export CSV</button>
     </header>
     <section className="filters" aria-label="Search and filters">
@@ -55,13 +55,13 @@ export function History({ ledger, today, filters, setFilters, onOpen }: {
       </div>
     </section>
     <div className="tally">
-      <p aria-live="polite"><strong>{matches.length} {matches.length === 1 ? 'entry' : 'entries'}</strong>{matches.length ? <><span className="sep">·</span><span className="in">in {money(sums.income)}</span><span className="sep">·</span><span className="out">out {money(sums.expenses)}</span></> : null}</p>
+      <p aria-live="polite"><strong>{matches.length} {matches.length === 1 ? 'entry' : 'entries'}</strong>{matches.length ? <><span className="in">In +{money(sums.income)}</span><span>Spent {money(sums.expenses)}</span></> : null}</p>
       {active && <button type="button" className="link" onClick={() => setFilters(blankFilters)}><X size={14} aria-hidden="true" />Clear filters</button>}
     </div>
     {dateError ? <p className="form-error" role="alert">Enter valid dates with the start on or before the end.</p>
-      : !matches.length ? <div className="empty"><p>{ledger.records.length ? 'No entries match these filters.' : 'Nothing logged yet. Use + New entry to add your first.'}</p></div>
-      : <Passbook records={matches} balances={balances} today={today} onOpen={onOpen} caption="Passbook entries" />}
-    {matches.length > 0 && <p className="footnote">Balance is your whole balance after each entry, in the order the entries happened.</p>}
+      : !matches.length ? <div className="empty"><p>{ledger.records.length ? 'No entries match these filters.' : 'Nothing logged yet. Tap + to add your first entry.'}</p></div>
+      : <section className="card" aria-label="Entries"><TransactionList records={matches} balances={balances} today={today} onOpen={onOpen} /></section>}
+    {matches.length > 0 && <p className="footnote">“Balance” is your whole balance just after that entry.</p>}
   </div>
 }
 
@@ -73,20 +73,20 @@ export function Plan({ ledger, today, onGoal, onBudget }: { ledger: Ledger; toda
   const over = ledger.budget !== null && pace.spent > ledger.budget
   const hasBudgets = ledger.budget !== null || uses.length > 0
   return <div className="page">
-    <header className="page-head"><div><p className="kicker">Goal, milestones and budgets</p><h1>Plan</h1></div></header>
+    <header className="page-head"><div><h1>Plan</h1><p>Your savings goal and monthly budgets.</p></div></header>
     <div className="two-col">
       <GoalPanel goal={ledger.goal} balance={balance} today={today} onEdit={onGoal} detailed />
       <div className="stack">
-        <section className="block" aria-labelledby="budget-heading">
-          <header className="block-head">
-            <div><h2 id="budget-heading">Monthly budget</h2><p>{monthLabel(today.slice(0, 7), true)} · resets on the 1st</p></div>
+        <section className="card" aria-labelledby="budget-heading">
+          <header className="card-head">
+            <div><h2 id="budget-heading">Monthly budget</h2><p>{monthLabel(today.slice(0, 7), true)}. Resets on the 1st.</p></div>
             <button type="button" className="btn small" onClick={onBudget} aria-label={hasBudgets ? 'Edit monthly budgets' : 'Set monthly budgets'}><Pencil size={14} aria-hidden="true" />{hasBudgets ? 'Edit' : 'Set'}</button>
           </header>
           {ledger.budget !== null ? <div className="budget">
             <p className="budget-figure"><strong>{money(pace.spent)}</strong> spent of {money(ledger.budget)}</p>
             <Progress label="Monthly budget used" value={Math.min(pace.spent, ledger.budget)} max={ledger.budget} size="lg" sheen={false} tone={over ? 'destructive' : pace.spent / ledger.budget > 0.85 ? 'warning' : 'success'} />
             <p className={'budget-note' + (over ? ' out' : '')}>{over ? `${money(pace.spent - ledger.budget)} over budget` : `${money(ledger.budget - pace.spent)} left: about ${approx(pace.dailyAllowance ?? 0)} a day for ${pace.remainingDays} ${pace.remainingDays === 1 ? 'day' : 'days'}`}</p>
-          </div> : !uses.length && <div className="quiet-box"><p>Set a spending limit for the month, and for any category. The coach warns you before you overspend.</p><button type="button" className="btn ink" onClick={onBudget}>Set budgets</button></div>}
+          </div> : !uses.length && <div className="quiet-box"><p>Set a spending limit for the month, and for any category. The coach warns you before you overspend.</p><button type="button" className="btn primary" onClick={onBudget}>Set budgets</button></div>}
           {uses.length > 0 && <table className="limits">
             <caption className="sr-only">Category limits this month</caption>
             <thead><tr><th scope="col">Category</th><th scope="col">Spent</th><th scope="col">Limit</th></tr></thead>
@@ -98,7 +98,7 @@ export function Plan({ ledger, today, onGoal, onBudget }: { ledger: Ledger; toda
             </tr>)}</tbody>
           </table>}
         </section>
-        <section className="block streak" aria-labelledby="streak-heading">
+        <section className="card streak" aria-labelledby="streak-heading">
           <p className="streak-figure" aria-hidden="true">{streak}</p>
           <div><h2 id="streak-heading">No-spend streak</h2><p><strong>{streak} {streak === 1 ? 'day' : 'days'}</strong> in a row without logging an expense, counting today.</p></div>
         </section>
@@ -119,16 +119,16 @@ export function Coach({ ledger, today }: { ledger: Ledger; today: string }) {
   const insights = coachInsights(ledger, today)
   const months = trendLength(ledger.records, today)
   return <div className="page">
-    <header className="page-head"><div><p className="kicker">Money coach</p><h1>Notes on your money</h1></div></header>
+    <header className="page-head"><div><h1>Coach</h1><p>Tips worked out from your own entries, on this device.</p></div></header>
     <div className="two-col">
-      <section className="block" aria-labelledby="all-notes"><h2 id="all-notes" className="sr-only">All notes</h2><Notes insights={insights} /></section>
+      <section className="card" aria-labelledby="all-notes"><h2 id="all-notes" className="sr-only">All notes</h2><Notes insights={insights} /></section>
       <div className="stack">
-        <section className="block" aria-labelledby="trend-heading">
-          <header className="block-head"><div><h2 id="trend-heading">Month by month</h2><p>What came in against what went out, last {months} months</p></div></header>
+        <section className="card" aria-labelledby="trend-heading">
+          <header className="card-head"><div><h2 id="trend-heading">Month by month</h2><p>Money in and money spent, last {months} months</p></div></header>
           <TrendChart records={ledger.records} today={today} months={months} />
         </section>
-        <section className="block" aria-labelledby="rules-heading">
-          <header className="block-head"><div><h2 id="rules-heading">How the coach decides</h2><p>Fixed rules that run on this device. No AI model, nothing sent anywhere.</p></div></header>
+        <section className="card" aria-labelledby="rules-heading">
+          <header className="card-head"><div><h2 id="rules-heading">How the coach decides</h2><p>Fixed rules. No AI model, and nothing is sent anywhere.</p></div></header>
           <dl className="rules">{rules.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
         </section>
       </div>

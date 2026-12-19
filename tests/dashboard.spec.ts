@@ -32,10 +32,10 @@ for (const width of [320, 390, 768, 1440]) {
   test(`every page and the entry sheet fit at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     await page.goto('/')
-    await expect(page.getByText('Demo ledger', { exact: true })).toBeVisible()
+    await expect(page.getByRole('note')).toContainText('Demo mode')
     await expect(page.getByRole('heading', { name: 'Spending pace' })).toBeVisible()
     await fitsWidth(page)
-    for (const name of ['Passbook', 'Plan', 'Coach', 'Home']) {
+    for (const name of ['History', 'Plan', 'Coach', 'Home']) {
       await openPage(page, name)
       await fitsWidth(page)
     }
@@ -79,19 +79,19 @@ test('entries are validated before they are saved', async ({ page }) => {
 test('personal ledger: add, persist, search, filter, edit, delete with undo', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Switch to my data' }).click()
-  await expect(page.getByRole('heading', { name: /Every rupee you save/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Start your ledger' })).toBeVisible()
 
   await newEntry(page, { kind: 'Income', amount: '1,250.50', category: 'Allowance', note: 'Pocket money' })
   expect(await balance(page)).toBe('₹1,250.50')
   await newEntry(page, { amount: '30', category: 'Food & drinks', note: 'Canteen meal' })
   expect(await balance(page)).toBe('₹1,220.50')
-  await expect(page.getByText(/went out, so you kept/)).toBeVisible()
+  await expect(page.getByText(/You kept/)).toBeVisible()
 
   await page.reload()
   expect(await balance(page)).toBe('₹1,220.50')
 
-  await openPage(page, 'Passbook')
-  await expect(page.getByRole('heading', { name: 'Passbook', level: 1 })).toBeVisible()
+  await openPage(page, 'History')
+  await expect(page.getByRole('heading', { name: 'History', level: 1 })).toBeVisible()
   await expect(page.getByText('2 entries')).toBeVisible()
   await page.getByPlaceholder(/Search notes/).fill('CANTEEN')
   await expect(page.getByText('1 entry', { exact: true })).toBeVisible()
@@ -122,7 +122,7 @@ test('personal ledger: add, persist, search, filter, edit, delete with undo', as
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByText('2 entries')).toBeVisible()
   await page.reload()
-  await openPage(page, 'Passbook')
+  await openPage(page, 'History')
   await expect(page.getByText('2 entries')).toBeVisible()
   await page.getByRole('button', { name: /^Edit Canteen meal/ }).click()
   await dialog.getByRole('button', { name: 'Delete' }).click()
@@ -132,9 +132,9 @@ test('personal ledger: add, persist, search, filter, edit, delete with undo', as
 
   // The demo and personal ledgers never mix.
   await page.getByRole('button', { name: 'View demo' }).click()
-  await expect(page.getByText('Demo ledger', { exact: true })).toBeVisible()
+  await expect(page.getByRole('note')).toContainText('Demo mode')
   await expect(page.getByText('Pocket money', { exact: true }).first()).toBeVisible()
-  await openPage(page, 'Passbook')
+  await openPage(page, 'History')
   await page.getByPlaceholder(/Search notes/).fill('Canteen meal')
   await expect(page.getByText('No entries match these filters.')).toBeVisible()
 })
@@ -201,5 +201,5 @@ test('corrupted storage falls back safely and reports it', async ({ page }) => {
   await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('sanchay.ledger.v2', '{broken'); sessionStorage.setItem('seeded', '1') } })
   await page.goto('/')
   await expect(page.getByRole('alert')).toContainText('could not be read')
-  await expect(page.getByText('Demo ledger', { exact: true })).toBeVisible()
+  await expect(page.getByRole('note')).toContainText('Demo mode')
 })

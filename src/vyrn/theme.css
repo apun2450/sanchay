@@ -3,44 +3,44 @@
    Vyrn components read shadcn-style semantic tokens (--background, --primary, ...) plus Vyrn's
    own extension tokens (--signal, --success, elevation shadows, motion). As in Aarogya, those
    tokens are mapped onto the app's own palette instead of installing Vyrn's Ember theme, so the
-   components look like Sanchay: warm ivory paper, forest-green ink, terracotta for spending. */
+   components look like Sanchay: neutral ground, white surfaces, green for the main action. */
 
 @layer sanchay {
   :root {
-    --background: var(--paper);
+    --background: var(--bg);
     --foreground: var(--ink);
-    --card: var(--paper-hi);
+    --card: var(--surface);
     --card-foreground: var(--ink);
-    --popover: var(--paper-hi);
+    --popover: var(--surface);
     --popover-foreground: var(--ink);
-    --primary: var(--forest);
-    --primary-foreground: var(--on-forest);
-    --secondary: var(--paper-lo);
+    --primary: var(--green);
+    --primary-foreground: #fff;
+    --secondary: var(--surface-2);
     --secondary-foreground: var(--ink);
-    --muted: var(--paper-lo);
-    --muted-foreground: var(--ink-2);
-    --accent: var(--paper-lo);
+    --muted: var(--surface-2);
+    --muted-foreground: var(--ink-3);
+    --accent: var(--surface-2);
     --accent-foreground: var(--ink);
-    --destructive: var(--danger);
+    --destructive: var(--red);
     --destructive-foreground: #fff;
-    --border: var(--rule);
-    --input: var(--rule);
+    --border: var(--line-2);
+    --input: var(--line-2);
     --ring: var(--focus);
     /* Vyrn's live/attention tone. In Sanchay that is growth: the savings green. */
-    --signal: var(--forest-2);
+    --signal: var(--green);
     --signal-foreground: #fff;
-    --success: var(--forest-2);
+    --success: var(--green);
     --success-foreground: #fff;
-    --warning: var(--brass);
+    --warning: #b86e00;
     --warning-foreground: #fff;
 
-    --overlay-shadow: 0 0 0 1px rgb(40 32 16 / 0.07), 0 2px 4px -1px rgb(40 32 16 / 0.06), 0 8px 16px -4px rgb(40 32 16 / 0.08), 0 24px 48px -12px rgb(40 32 16 / 0.2);
-    --elev-xs: 0 0 0 1px rgb(40 32 16 / 0.08), 0 1px 2px rgb(40 32 16 / 0.05);
-    --elev-sm: 0 0 0 1px rgb(40 32 16 / 0.08), 0 1px 2px rgb(40 32 16 / 0.04), 0 2px 4px -1px rgb(40 32 16 / 0.06);
-    --elev-md: 0 0 0 1px rgb(40 32 16 / 0.08), 0 1px 2px rgb(40 32 16 / 0.04), 0 4px 8px -2px rgb(40 32 16 / 0.06), 0 12px 24px -6px rgb(40 32 16 / 0.1);
-    --elev-lg: 0 0 0 1px rgb(40 32 16 / 0.08), 0 2px 4px -1px rgb(40 32 16 / 0.06), 0 8px 16px -4px rgb(40 32 16 / 0.08), 0 24px 48px -12px rgb(40 32 16 / 0.2);
-    --raised: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -2px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(40 32 16 / 0.16);
-    --inset: inset 0 1px 2px rgb(40 32 16 / 0.08);
+    --overlay-shadow: 0 0 0 1px rgb(20 25 26 / 0.07), 0 2px 4px -1px rgb(20 25 26 / 0.06), 0 8px 16px -4px rgb(20 25 26 / 0.08), 0 24px 48px -12px rgb(20 25 26 / 0.2);
+    --elev-xs: 0 0 0 1px rgb(20 25 26 / 0.08), 0 1px 2px rgb(20 25 26 / 0.05);
+    --elev-sm: 0 0 0 1px rgb(20 25 26 / 0.08), 0 1px 2px rgb(20 25 26 / 0.04), 0 2px 4px -1px rgb(20 25 26 / 0.06);
+    --elev-md: 0 0 0 1px rgb(20 25 26 / 0.08), 0 1px 2px rgb(20 25 26 / 0.04), 0 4px 8px -2px rgb(20 25 26 / 0.06), 0 12px 24px -6px rgb(20 25 26 / 0.1);
+    --elev-lg: 0 0 0 1px rgb(20 25 26 / 0.08), 0 2px 4px -1px rgb(20 25 26 / 0.06), 0 8px 16px -4px rgb(20 25 26 / 0.08), 0 24px 48px -12px rgb(20 25 26 / 0.2);
+    --raised: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -2px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(20 25 26 / 0.16);
+    --inset: inset 0 1px 2px rgb(20 25 26 / 0.08);
     --highlight: inset 0 1px 0 rgb(255 255 255 / 0.7);
     --duration-fast: 120ms;
     --duration-base: 200ms;
@@ -69,7 +69,7 @@
   }
 }
 
-/* shadcn token -> utility mapping. Radii follow Sanchay's square, inked shapes. */
+/* shadcn token -> utility mapping. Radii match Sanchay's rounded surfaces. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -89,9 +89,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: 2px;
-  --radius-md: 3px;
-  --radius-lg: 4px;
-  --radius-xl: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 18px;
   --font-sans: var(--font-ui);
 }

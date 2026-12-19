@@ -54,6 +54,7 @@ export function PaceChart({ records, today, budget }: { records: Transaction[]; 
   const area = line + ` L${x(pace.elapsed)},${y(0)} Z`
   const last = pace.points.at(-1)
   const point = hover !== null ? pace.points[hover] : null
+  const over = budget !== null && pace.projected > budget
 
   function move(event: PointerEvent<SVGSVGElement>) {
     const box = event.currentTarget.getBoundingClientRect()
@@ -65,7 +66,7 @@ export function PaceChart({ records, today, budget }: { records: Transaction[]; 
   return <figure className="chart" aria-labelledby={titleId}>
     <dl className="pace-stats">
       <div><dt>Spent</dt><dd>{money(pace.spent)}</dd></div>
-      <div><dt>Projected</dt><dd className={budget !== null && pace.projected > budget ? 'out' : ''}>{approx(pace.projected)}</dd></div>
+      <div><dt>Projected</dt><dd className={over ? 'out' : ''}>{approx(pace.projected)}</dd></div>
       {budget !== null && <div><dt>Safe per day</dt><dd>{approx(pace.dailyAllowance ?? 0)}</dd></div>}
     </dl>
     <figcaption id={titleId} className="sr-only">Cumulative spending this month by day{budget ? `, against a budget of ${money(budget)}` : ''}.</figcaption>
@@ -80,7 +81,7 @@ export function PaceChart({ records, today, budget }: { records: Transaction[]; 
         {budget !== null && <g className="chart-budget">
           <line x1={x(0)} y1={y(0)} x2={x(pace.length)} y2={y(budget)} />
         </g>}
-        {last && pace.elapsed < pace.length && <g className="chart-projection">
+        {last && pace.elapsed < pace.length && <g className={'chart-projection' + (over ? ' over' : '')}>
           <line x1={x(pace.elapsed)} y1={y(last.total)} x2={x(pace.length)} y2={y(pace.projected)} />
           <circle cx={x(pace.length)} cy={y(pace.projected)} r={3.5} />
         </g>}
@@ -100,7 +101,7 @@ export function PaceChart({ records, today, budget }: { records: Transaction[]; 
     </div>
     <div className="chart-key" aria-hidden="true">
       <span><i className="key-line" /> Spent so far</span>
-      {pace.elapsed < pace.length && <span><i className="key-dots" /> Projection {approx(pace.projected)}</span>}
+      {pace.elapsed < pace.length && <span><i className={'key-dots' + (over ? ' over' : '')} /> Projected {approx(pace.projected)}</span>}
       {budget !== null && <span><i className="key-dash" /> Budget pace to {money(budget)}</span>}
     </div>
     <div className="sr-only"><table>
