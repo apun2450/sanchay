@@ -83,7 +83,7 @@ test('personal ledger: add, persist, search, filter, edit, delete with undo', as
   await page.getByRole('button', { name: 'Switch to my data' }).click()
   await expect(page.getByRole('heading', { name: 'Start your ledger' })).toBeVisible()
 
-  await newEntry(page, { kind: 'Income', amount: '1,250.50', category: 'Allowance', note: 'Pocket money' })
+  await newEntry(page, { kind: 'Income', amount: '1,250.50', category: 'Pocket money', note: 'Pocket money' })
   expect(await balance(page)).toBe('₹1,250.50')
   await newEntry(page, { amount: '30', category: 'Food & drinks', note: 'Canteen meal' })
   expect(await balance(page)).toBe('₹1,220.50')
@@ -144,7 +144,7 @@ test('personal ledger: add, persist, search, filter, edit, delete with undo', as
 test('savings goal, milestones and budgets update and persist', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Switch to my data' }).click()
-  await newEntry(page, { kind: 'Income', amount: '3000', category: 'Allowance' })
+  await newEntry(page, { kind: 'Income', amount: '3000', category: 'Pocket money' })
   await page.getByRole('button', { name: 'Set a savings goal' }).click()
   const dialog = page.getByRole('dialog')
   await dialog.getByLabel('Goal name').fill('Science kit')

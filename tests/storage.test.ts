@@ -83,3 +83,8 @@ it('round-trips a backup file and rejects anything that is not a valid backup', 
   broken.ledger.records[0].paise = -5
   expect(parseBackup(JSON.stringify(broken))).toBeNull()
 })
+
+it('renames the old Allowance category to Pocket money when loading saved data', () => {
+  const ledger = { ...emptyLedger(), records: [{ id: 'x', kind: 'income' as const, date: today, category: 'Allowance', paise: 5000, note: '' }] }
+  expect(parseBackup(JSON.stringify({ format: 'sanchay-backup', version: 1, ledger }))?.records[0].category).toBe('Pocket money')
+})

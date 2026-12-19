@@ -1,5 +1,5 @@
 export const categories = {
-  income: ['Allowance', 'Gifts', 'Earned', 'Other income'],
+  income: ['Pocket money', 'Gifts', 'Earned', 'Other income'],
   expense: ['Food & drinks', 'Transport', 'Shopping', 'School', 'Entertainment', 'Other expense'],
 } as const
 

@@ -3,7 +3,7 @@ import { approx, categoryBudgetUse, coachInsights, daysInMonth, filtered, goalEr
 import type { Draft, Ledger, Transaction } from '../src/finance'
 
 const today = '2026-03-04'
-const cash: Transaction = { id: '1', kind: 'income', paise: 30, category: 'Allowance', date: today, note: '' }
+const cash: Transaction = { id: '1', kind: 'income', paise: 30, category: 'Pocket money', date: today, note: '' }
 const food: Transaction = { id: '2', kind: 'expense', paise: 10, category: 'Food & drinks', date: '2026-02-26', note: 'Canteen lunch' }
 const bus: Transaction = { id: '3', kind: 'expense', paise: 20, category: 'Transport', date: '2026-03-01', note: 'Bus' }
 
@@ -19,7 +19,7 @@ describe('record validation', () => {
     for (const date of ['2026-02-29', '2026-04-31', '0000-01-01', '2026-03-00', '2026-3-04', '']) expect(validDate(date)).toBe(false)
   })
   it('requires a date, an amount and a matching category', () => {
-    const draft: Draft = { kind: 'income', date: today, amount: '1', category: 'Allowance', note: '' }
+    const draft: Draft = { kind: 'income', date: today, amount: '1', category: 'Pocket money', note: '' }
     expect(transactionError(draft)).toBe('')
     expect(transactionError({ ...draft, date: '' })).toMatch(/date/)
     expect(transactionError({ ...draft, category: '' })).toMatch(/category/)
@@ -102,7 +102,7 @@ describe('calendar helpers', () => {
 })
 
 describe('passbook, pace and trends', () => {
-  const a: Transaction = { id: 'a', kind: 'income', paise: 10000, category: 'Allowance', date: '2026-03-01', note: '', createdAt: 1 }
+  const a: Transaction = { id: 'a', kind: 'income', paise: 10000, category: 'Pocket money', date: '2026-03-01', note: '', createdAt: 1 }
   const b: Transaction = { id: 'b', kind: 'expense', paise: 2500, category: 'Transport', date: '2026-03-01', note: '', createdAt: 2 }
   const c: Transaction = { id: 'c', kind: 'expense', paise: 1000, category: 'Food & drinks', date: '2026-03-03', note: '', createdAt: 0 }
   it('computes the balance after each entry in the order entries happened', () => {
@@ -139,13 +139,13 @@ describe('passbook, pace and trends', () => {
   })
   it('exports CSV with escaped notes and signed amounts', () => {
     const csv = toCsv([{ ...c, note: 'Tea, "chai"' }, a])
-    expect(csv.split('\n')).toEqual(['Date,Type,Category,Amount (INR),Note', '2026-03-03,expense,Food & drinks,-10.00,"Tea, ""chai"""', '2026-03-01,income,Allowance,100.00,'])
+    expect(csv.split('\n')).toEqual(['Date,Type,Category,Amount (INR),Note', '2026-03-03,expense,Food & drinks,-10.00,"Tea, ""chai"""', '2026-03-01,income,Pocket money,100.00,'])
   })
 })
 
 describe('money coach', () => {
   const ledger = (records: Transaction[], extra: Partial<Ledger> = {}): Ledger => ({ records, goal: null, budget: null, categoryBudgets: {}, ...extra })
-  const allowance: Transaction = { id: 'i', kind: 'income', paise: 300000, category: 'Allowance', date: '2026-03-01', note: '' }
+  const allowance: Transaction = { id: 'i', kind: 'income', paise: 300000, category: 'Pocket money', date: '2026-03-01', note: '' }
   it('asks for entries when the ledger is empty', () => {
     expect(coachInsights(ledger([]), today)[0].id).toBe('start')
   })

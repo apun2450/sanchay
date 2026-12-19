@@ -139,7 +139,7 @@ export function Home({ ledger, today, demo, onAdd, onOpen, onGoal, navigate }: {
         <h1>Start your ledger</h1>
         <p>Log your pocket money and what you spend. Sanchay keeps it on this device and turns it into a plan.</p>
         <ol className="steps">
-          <li><span className="step-no">1</span><div><strong>Add the money you have now</strong><p>Pocket money, gifts or earnings.</p></div><button type="button" className="btn primary" onClick={() => onAdd({ kind: 'income', category: 'Allowance' })}><Plus size={16} aria-hidden="true" />Add income</button></li>
+          <li><span className="step-no">1</span><div><strong>Add the money you have now</strong><p>Pocket money, gifts or earnings.</p></div><button type="button" className="btn primary" onClick={() => onAdd({ kind: 'income', category: 'Pocket money' })}><Plus size={16} aria-hidden="true" />Add income</button></li>
           <li><span className="step-no">2</span><div><strong>Set a savings goal</strong><p>A bicycle, a course or a trip, with a price and a date.</p></div><button type="button" className="btn" onClick={onGoal}>Set goal</button></li>
           <li><span className="step-no">3</span><div><strong>Log what you spend</strong><p>Tap + whenever you buy something.</p></div><button type="button" className="btn" onClick={() => onAdd()}>Add expense</button></li>
         </ol>
@@ -167,7 +167,7 @@ export function Home({ ledger, today, demo, onAdd, onOpen, onGoal, navigate }: {
           {(['Food & drinks', 'Transport', 'Shopping', 'Entertainment'] as const).map(category => <button key={category} type="button" className="quick" onClick={() => onAdd({ kind: 'expense', category })}>
             <CategoryIcon category={category} size={18} /><span>{category}</span>
           </button>)}
-          <button type="button" className="quick income" onClick={() => onAdd({ kind: 'income', category: 'Allowance' })}><CategoryIcon category="Allowance" size={18} /><span>Pocket money</span></button>
+          <button type="button" className="quick income" onClick={() => onAdd({ kind: 'income', category: 'Pocket money' })}><CategoryIcon category="Pocket money" size={18} /><span>Pocket money</span></button>
         </div>
       </section>
 

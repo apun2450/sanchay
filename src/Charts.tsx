@@ -13,7 +13,8 @@ function short(paise: number) {
 
 /** A "nice" axis maximum with evenly spaced ticks (3 or 4 intervals, whichever is tighter). */
 function niceScale(max: number) {
-  const target = Math.max(max, 100) * 1.06
+  // Values are paise: a ₹100 floor keeps every tick a whole number of rupees on an empty chart.
+  const target = Math.max(max, 10000) * 1.06
   let best = { top: Infinity, ticks: [0] }
   for (const count of [3, 4]) {
     const magnitude = Math.pow(10, Math.floor(Math.log10(target / count)))

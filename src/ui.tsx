@@ -10,7 +10,7 @@ const icons: Record<string, LucideIcon> = {
   School: BookOpen,
   Entertainment: Clapperboard,
   'Other expense': CircleEllipsis,
-  Allowance: Wallet,
+  'Pocket money': Wallet,
   Gifts: Gift,
   Earned: BriefcaseBusiness,
   'Other income': Coins,
