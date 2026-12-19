@@ -200,7 +200,7 @@ test('the fictional demo can be reset without touching personal data', async ({ 
 })
 
 test('corrupted storage falls back safely and reports it', async ({ page }) => {
-  await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('arthya.ledger.v2', '{broken'); sessionStorage.setItem('seeded', '1') } })
+  await page.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('sanchay.ledger.v2', '{broken'); sessionStorage.setItem('seeded', '1') } })
   await page.goto('/')
   await expect(page.getByRole('alert')).toContainText('could not be read')
   await expect(page.getByRole('note')).toContainText('Demo mode')
@@ -214,7 +214,7 @@ test('long histories load in pages and filters still cover every entry', async (
       id: 'r' + i, kind: 'expense', category: i % 2 ? 'Transport' : 'Food & drinks', paise: 1000, note: 'Entry ' + i, createdAt: i,
       date: new Date(Date.UTC(2024, 0, 1) + Math.floor(i / 3) * 86_400_000).toISOString().slice(0, 10),
     }))
-    localStorage.setItem('arthya.ledger.v2', JSON.stringify({ mode: 'personal', demo: empty, personal: { ...empty, records } }))
+    localStorage.setItem('sanchay.ledger.v2', JSON.stringify({ mode: 'personal', demo: empty, personal: { ...empty, records } }))
     sessionStorage.setItem('seeded', '1')
   })
   await page.goto('/#/history')
@@ -237,16 +237,16 @@ test('a backup can be downloaded and restored after the browser data is lost', a
   const toastBox = await page.getByText('Now showing your own ledger').boundingBox()
   expect(toastBox!.width).toBeGreaterThan(200) // toasts keep a readable width on phones
   await newEntry(page, { kind: 'Income', amount: '700', category: 'Gifts', note: 'Diwali gift' })
-  await page.getByRole('button', { name: 'About Arthya and credits' }).click()
+  await page.getByRole('button', { name: 'About Sanchay and credits' }).click()
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download backup' }).click()
   const file = await (await download).path()
 
   await page.evaluate(() => localStorage.clear())
   await page.reload()
-  await page.getByRole('button', { name: 'About Arthya and credits' }).click()
+  await page.getByRole('button', { name: 'About Sanchay and credits' }).click()
   await page.getByLabel('Restore from backup').setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{"nope":1}') })
-  await expect(page.getByText('That file is not a Arthya backup')).toBeVisible()
+  await expect(page.getByText('That file is not a Sanchay backup')).toBeVisible()
   await page.getByLabel('Restore from backup').setInputFiles(file)
   await expect(page.getByRole('dialog', { name: 'Restore this backup?' })).toContainText('1 entry')
   await page.getByRole('button', { name: 'Restore', exact: true }).click()

@@ -1,6 +1,6 @@
 // Post-build guard (ported from Aarogya): fail if a Tailwind utility generated for the vendored
-// Vyrn components shares a class name with Arthya's own CSS. Utilities sit in a higher cascade
-// layer, so a collision would silently restyle Arthya's interface.
+// Vyrn components shares a class name with Sanchay's own CSS. Utilities sit in a higher cascade
+// layer, so a collision would silently restyle Sanchay's interface.
 import { readdirSync, readFileSync } from "node:fs";
 
 const ALLOWED = new Set(["sr-only"]); // identical intent in both
@@ -25,7 +25,7 @@ for (let i = css.indexOf("{", start); i < css.length; i++) {
 const util = new Set([...css.slice(start, end).matchAll(/\.((?:\\.|[\w-])+)/g)].map((m) => m[1].replace(/\\/g, "")));
 const clash = [...util].filter((s) => own.has(s) && !ALLOWED.has(s));
 if (clash.length) {
-  console.error(`check-css: Tailwind utilities collide with Arthya classes: ${clash.join(", ")}`);
+  console.error(`check-css: Tailwind utilities collide with Sanchay classes: ${clash.join(", ")}`);
   process.exit(1);
 }
 console.log(`check-css: ok (${util.size} utility selectors, no collisions)`);

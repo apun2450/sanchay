@@ -24,7 +24,7 @@ for (const width of [390, 1280]) {
     await page.waitForTimeout(400)
     await scan(page, 'entry dialog')
     await page.keyboard.press('Escape')
-    await page.getByRole('button', { name: 'About Arthya and credits' }).click()
+    await page.getByRole('button', { name: 'About Sanchay and credits' }).click()
     await page.waitForTimeout(400)
     await scan(page, 'about dialog')
     await page.keyboard.press('Escape')

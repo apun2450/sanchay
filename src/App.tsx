@@ -80,7 +80,7 @@ export function App() {
   function persist(next: Session) {
     setSession(next)
     const ok = saveSession({ setItem: (key, value) => window.localStorage.setItem(key, value) }, next)
-    setWarning(ok ? '' : 'This browser is not letting Arthya save. Your changes will be lost when you close the page.')
+    setWarning(ok ? '' : 'This browser is not letting Sanchay save. Your changes will be lost when you close the page.')
   }
 
   function updateLedger(next: Ledger) {
@@ -131,7 +131,7 @@ export function App() {
   function downloadBackup() {
     const blob = new Blob([backupJson(session.personal, today)], { type: 'application/json' })
     const url = URL.createObjectURL(blob)
-    Object.assign(document.createElement('a'), { href: url, download: `arthya-backup-${today}.json` }).click()
+    Object.assign(document.createElement('a'), { href: url, download: `sanchay-backup-${today}.json` }).click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
     toast.success('Backup downloaded', { description: 'Keep the file somewhere safe, such as your email or a drive.' })
   }
@@ -139,7 +139,7 @@ export function App() {
   async function chooseBackup(file: File | undefined) {
     if (!file) return
     const ledger = file.size <= 20_000_000 ? parseBackup(await file.text()) : null
-    if (!ledger) return toast.error('That file is not a Arthya backup', { description: 'Choose a file downloaded with “Download backup”. Nothing was changed.' })
+    if (!ledger) return toast.error('That file is not a Sanchay backup', { description: 'Choose a file downloaded with “Download backup”. Nothing was changed.' })
     setModal({ kind: 'restore', ledger })
   }
 
@@ -159,15 +159,15 @@ export function App() {
     <header className="topbar">
       <div className="topbar-inner">
         <button type="button" className="wordmark" onClick={() => navigate('home')}>
-          <img src="/arthya.svg" width="32" height="32" alt="" />
-          <span className="wordmark-text">Arthya</span>
-          <span className="wordmark-hi" lang="hi" aria-hidden="true">अर्थ्य</span>
+          <img src="/sanchay.svg" width="32" height="32" alt="" />
+          <span className="wordmark-text">Sanchay</span>
+          <span className="wordmark-hi" lang="hi" aria-hidden="true">सञ्चय</span>
         </button>
         <nav className="nav" aria-label="Main">
           {pages.map(({ id, name }) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => navigate(id)}>{name}</button>)}
         </nav>
         <div className="topbar-tools">
-          <button type="button" className="icon-btn" onClick={() => setModal({ kind: 'about' })} aria-label="About Arthya and credits"><Info size={20} aria-hidden="true" /></button>
+          <button type="button" className="icon-btn" onClick={() => setModal({ kind: 'about' })} aria-label="About Sanchay and credits"><Info size={20} aria-hidden="true" /></button>
           <button type="button" className="btn primary add-desktop" onClick={() => openAdd()} title="Shortcut: N"><Plus size={18} aria-hidden="true" />New entry</button>
         </div>
       </div>
@@ -190,7 +190,7 @@ export function App() {
       {page === 'plan' && <Plan ledger={ledger} today={today} onGoal={() => setModal({ kind: 'goal' })} onBudget={() => setModal({ kind: 'budget' })} />}
       {page === 'coach' && <Coach ledger={ledger} today={today} />}
       <footer className="footer">
-        <p>Arthya keeps everything in this browser. No account, no server, no tracking.</p>
+        <p>Sanchay keeps everything in this browser. No account, no server, no tracking.</p>
         <button type="button" className="link" onClick={() => setModal({ kind: 'about' })}>About &amp; credits</button>
       </footer>
     </main>
@@ -235,8 +235,8 @@ export function App() {
 function About({ entries, onBackup, onRestore }: { entries: number; onBackup: () => void; onRestore: (file: File | undefined) => void }) {
   return <>
     <DialogHeader>
-      <DialogTitle className="sheet-title">About Arthya</DialogTitle>
-      <DialogDescription>Arthya (अर्थ्य, from the Sanskrit artha: wealth, purpose) is a pocket-money and savings tracker for students, built for IAIB 2026.</DialogDescription>
+      <DialogTitle className="sheet-title">About Sanchay</DialogTitle>
+      <DialogDescription>Sanchay (सञ्चय, "saving up") is a pocket-money and savings tracker for students, built for IAIB 2026.</DialogDescription>
     </DialogHeader>
     <DialogBody className="about">
       <h3>Privacy</h3>
@@ -251,7 +251,7 @@ function About({ entries, onBackup, onRestore }: { entries: number; onBackup: ()
       </div>
       {!entries && <p className="muted">Your own ledger is empty, so there is nothing to back up yet.</p>}
       <h3>Credits</h3>
-      <p>Interface components built with <strong>Vyrn UI</strong>, an independently developed component library by the creator of Arthya (MIT licence). The dialogs, notifications, segmented controls, progress bars and buttons are Vyrn components, copied from Vyrn's source; see <code>docs/VYRN.md</code>.</p>
+      <p>Interface components built with <strong>Vyrn UI</strong>, an independently developed component library by the creator of Sanchay (MIT licence). The dialogs, notifications, segmented controls, progress bars and buttons are Vyrn components, copied from Vyrn's source; see <code>docs/VYRN.md</code>.</p>
       <ul className="credits">
         <li><strong>React</strong> and <strong>React DOM</strong>: interface (MIT)</li>
         <li><strong>Radix UI</strong> Dialog and Slot: accessible primitives used by Vyrn (MIT)</li>

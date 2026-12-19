@@ -1,10 +1,10 @@
-// Arthya offline support. Hand-written, no build plugin.
+// Sanchay offline support. Hand-written, no build plugin.
 // Pages: network first, so a new deploy is picked up at once; the cached copy is used offline.
 // Hashed build assets (/assets/*) never change, so they are served from the cache once fetched.
-const CACHE = 'arthya-v1'
+const CACHE = 'sanchay-v1'
 
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(['/', '/arthya.svg', '/manifest.webmanifest'])))
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(['/', '/sanchay.svg', '/manifest.webmanifest'])))
   self.skipWaiting()
 })
 
