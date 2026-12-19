@@ -172,3 +172,12 @@ describe('money coach', () => {
     expect(list.map(i => i.priority)).toEqual([...list.map(i => i.priority)].sort((x, y) => y - x))
   })
 })
+
+it('marks notes that look like spreadsheet formulas as text in CSV', () => {
+  const base = { id: 'f', kind: 'expense' as const, category: 'Other', date: '2026-12-01', paise: 1000 }
+  const csv = toCsv([{ ...base, note: '=HYPERLINK("http://x","y")' }, { ...base, id: 'g', note: '@sum' }, { ...base, id: 'h', note: 'Tea -2' }])
+  expect(csv).toContain(`"'=HYPERLINK(""http://x"",""y"")"`)
+  expect(csv).toContain(`,'@sum`)
+  expect(csv).toContain(',Tea -2')
+})
+

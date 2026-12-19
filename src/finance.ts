@@ -318,7 +318,11 @@ export function coachInsights(ledger: Ledger, today: string): Insight[] {
 }
 
 export function toCsv(records: Transaction[]) {
-  const escape = (value: string) => /[",\n]/.test(value) ? '"' + value.replace(/"/g, '""') + '"' : value
+  const escape = (raw: string) => {
+    // A note starting with = + - @ would run as a formula in Excel or Sheets, so it is marked as text.
+    const value = /^[=+\-@\t\r]/.test(raw) ? "'" + raw : raw
+    return /[",\n\r]/.test(value) ? '"' + value.replace(/"/g, '""') + '"' : value
+  }
   const rows = [...records].sort(byNewest).map(record => [record.date, record.kind, record.category, (record.kind === 'expense' ? '-' : '') + (record.paise / 100).toFixed(2), escape(record.note)].join(','))
   return ['Date,Type,Category,Amount (INR),Note', ...rows].join('\n')
 }
