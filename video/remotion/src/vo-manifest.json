@@ -1,0 +1,170 @@
+[
+ {
+  "seg": "problem",
+  "i": 0,
+  "text": "Pocket money is easy to spend, but difficult to keep track of.",
+  "file": "problem_0.wav",
+  "dur": 3.576041666666667
+ },
+ {
+  "seg": "problem",
+  "i": 1,
+  "text": "A snack here, a recharge there, and by the end of the month, it's gone.",
+  "file": "problem_1.wav",
+  "dur": 3.6117083333333335
+ },
+ {
+  "seg": "problem",
+  "i": 2,
+  "text": "For students, even a small savings goal can feel impossible without a clear plan.",
+  "file": "problem_2.wav",
+  "dur": 4.972583333333334
+ },
+ {
+  "seg": "intro",
+  "i": 0,
+  "text": "Meet Sanchay. In Sanskrit, the name means saving, or gathering.",
+  "file": "intro_0.wav",
+  "dur": 3.886875
+ },
+ {
+  "seg": "intro",
+  "i": 1,
+  "text": "It's a pocket-money tracker built for school students.",
+  "file": "intro_1.wav",
+  "dur": 2.8557083333333333
+ },
+ {
+  "seg": "intro",
+  "i": 2,
+  "text": "It shows where your money goes, helps you build better habits, and keeps you saving towards something that matters.",
+  "file": "intro_2.wav",
+  "dur": 5.736625
+ },
+ {
+  "seg": "log",
+  "i": 0,
+  "text": "Logging takes two taps. Pick a category, type the amount, and add a note.",
+  "file": "log_0.wav",
+  "dur": 4.263166666666667
+ },
+ {
+  "seg": "log",
+  "i": 1,
+  "text": "Income works the same way, and the balance updates instantly.",
+  "file": "log_1.wav",
+  "dur": 3.380541666666667
+ },
+ {
+  "seg": "validate",
+  "i": 0,
+  "text": "Every entry is checked before it's saved. A missing category, an invalid amount, or a future date gets a clear message.",
+  "file": "validate_0.wav",
+  "dur": 7.2480416666666665
+ },
+ {
+  "seg": "persist",
+  "i": 0,
+  "text": "Entries are saved on the device, so they're still there after a refresh.",
+  "file": "persist_0.wav",
+  "dur": 3.9339166666666667
+ },
+ {
+  "seg": "history",
+  "i": 0,
+  "text": "History lists every entry with the balance after it.",
+  "file": "history_0.wav",
+  "dur": 2.685625
+ },
+ {
+  "seg": "history",
+  "i": 1,
+  "text": "Search by note or amount, and filter by type, category or date.",
+  "file": "history_1.wav",
+  "dur": 4.028333333333333
+ },
+ {
+  "seg": "history",
+  "i": 2,
+  "text": "Tap an entry to edit it, or delete it, with an undo if you change your mind.",
+  "file": "history_2.wav",
+  "dur": 4.386125
+ },
+ {
+  "seg": "dashboard",
+  "i": 0,
+  "text": "The dashboard shows money in, money spent, and a spending pace chart against the monthly budget, plus where the money went.",
+  "file": "dashboard_0.wav",
+  "dur": 6.816125
+ },
+ {
+  "seg": "goal",
+  "i": 0,
+  "text": "Set a savings goal with a target and a date, and Sanchay tracks your progress, with milestones along the way.",
+  "file": "goal_0.wav",
+  "dur": 6.196875
+ },
+ {
+  "seg": "insights",
+  "i": 0,
+  "text": "The daily target is never fixed. Sanchay divides what's left by the days remaining, so it updates with every entry.",
+  "file": "insights_0.wav",
+  "dur": 7.023791666666667
+ },
+ {
+  "seg": "insights",
+  "i": 1,
+  "text": "The coach turns about fifteen simple rules into tips with real numbers, like a category's share of spending, or the safe amount to spend each day.",
+  "file": "insights_1.wav",
+  "dur": 8.367666666666667
+ },
+ {
+  "seg": "tech",
+  "i": 0,
+  "text": "Under the hood, Sanchay is React and TypeScript, built with Vite, with hand-drawn SVG charts.",
+  "file": "tech_0.wav",
+  "dur": 5.994666666666666
+ },
+ {
+  "seg": "tech",
+  "i": 1,
+  "text": "Data stays in the browser's local storage. No account, no server, and nothing is sent anywhere.",
+  "file": "tech_1.wav",
+  "dur": 5.828125
+ },
+ {
+  "seg": "tech",
+  "i": 2,
+  "text": "One real challenge was money maths. Decimals can drift by a paisa, so every amount is stored as whole paise.",
+  "file": "tech_2.wav",
+  "dur": 7.203916666666666
+ },
+ {
+  "seg": "tech",
+  "i": 3,
+  "text": "The layout works from a small phone to a desktop, and it's tested with Vitest, Playwright and accessibility scans.",
+  "file": "tech_3.wav",
+  "dur": 6.449833333333333
+ },
+ {
+  "seg": "tech",
+  "i": 4,
+  "text": "AI assistants, Codex and Claude Code, helped build it. The app itself contains no AI.",
+  "file": "tech_4.wav",
+  "dur": 6.005416666666667
+ },
+ {
+  "seg": "closing",
+  "i": 0,
+  "text": "Next, we plan optional encrypted sync, so a ledger can move safely between phone and laptop.",
+  "file": "closing_0.wav",
+  "dur": 5.834083333333333
+ },
+ {
+  "seg": "closing",
+  "i": 1,
+  "text": "Sanchay. Small savings. Big dreams.",
+  "file": "closing_1.wav",
+  "dur": 2.4014166666666665
+ }
+]

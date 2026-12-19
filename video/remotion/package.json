@@ -1,0 +1,20 @@
+{
+  "name": "sanchay-launch-film",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render src/index.ts SanchayLaunch out/sanchay-launch.mp4"
+  },
+  "dependencies": {
+    "@fontsource/hind": "^5.3.1",
+    "@remotion/cli": "^4.0.550",
+    "@remotion/media-utils": "^4.0.550",
+    "@types/react": "^19.3.4",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.550",
+    "typescript": "^7.1.2"
+  }
+}

@@ -1,0 +1,81 @@
+[
+ {
+  "id": "problem",
+  "lines": [
+   "Pocket money is easy to spend, but difficult to keep track of.",
+   "A snack here, a recharge there, and by the end of the month, it's gone.",
+   "For students, even a small savings goal can feel impossible without a clear plan."
+  ]
+ },
+ {
+  "id": "intro",
+  "lines": [
+   "Meet Sanchay. In Sanskrit, the name means saving, or gathering.",
+   "It's a pocket-money tracker built for school students.",
+   "It shows where your money goes, helps you build better habits, and keeps you saving towards something that matters."
+  ]
+ },
+ {
+  "id": "log",
+  "lines": [
+   "Logging takes two taps. Pick a category, type the amount, and add a note.",
+   "Income works the same way, and the balance updates instantly."
+  ]
+ },
+ {
+  "id": "validate",
+  "lines": [
+   "Every entry is checked before it's saved. A missing category, an invalid amount, or a future date gets a clear message."
+  ]
+ },
+ {
+  "id": "persist",
+  "lines": [
+   "Entries are saved on the device, so they're still there after a refresh."
+  ]
+ },
+ {
+  "id": "history",
+  "lines": [
+   "History lists every entry with the balance after it.",
+   "Search by note or amount, and filter by type, category or date.",
+   "Tap an entry to edit it, or delete it, with an undo if you change your mind."
+  ]
+ },
+ {
+  "id": "dashboard",
+  "lines": [
+   "The dashboard shows money in, money spent, and a spending pace chart against the monthly budget, plus where the money went."
+  ]
+ },
+ {
+  "id": "goal",
+  "lines": [
+   "Set a savings goal with a target and a date, and Sanchay tracks your progress, with milestones along the way."
+  ]
+ },
+ {
+  "id": "insights",
+  "lines": [
+   "The daily target is never fixed. Sanchay divides what's left by the days remaining, so it updates with every entry.",
+   "The coach turns about fifteen simple rules into tips with real numbers, like a category's share of spending, or the safe amount to spend each day."
+  ]
+ },
+ {
+  "id": "tech",
+  "lines": [
+   "Under the hood, Sanchay is React and TypeScript, built with Vite, with hand-drawn SVG charts.",
+   "Data stays in the browser's local storage. No account, no server, and nothing is sent anywhere.",
+   "One real challenge was money maths. Decimals can drift by a paisa, so every amount is stored as whole paise.",
+   "The layout works from a small phone to a desktop, and it's tested with Vitest, Playwright and accessibility scans.",
+   "AI assistants, Codex and Claude Code, helped build it. The app itself contains no AI."
+  ]
+ },
+ {
+  "id": "closing",
+  "lines": [
+   "Next, we plan optional encrypted sync, so a ledger can move safely between phone and laptop.",
+   "Sanchay. Small savings. Big dreams."
+  ]
+ }
+]

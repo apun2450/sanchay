@@ -1,0 +1,65 @@
+{
+ "about": {
+  "duration": 9.005876779556274,
+  "marks": {}
+ },
+ "goal": {
+  "duration": 21.142049074172974,
+  "marks": {
+   "goal-saved": 10.36,
+   "plan": 17.1
+  }
+ },
+ "history": {
+  "duration": 28.84952688217163,
+  "marks": {
+   "searched": 5.47,
+   "filtered": 10.49,
+   "edited": 18.93,
+   "deleted": 24.22,
+   "undone": 27.05
+  }
+ },
+ "home": {
+  "duration": 20.217787981033325,
+  "marks": {
+   "pace-hover": 6.99,
+   "where": 12.21
+  }
+ },
+ "insights": {
+  "duration": 20.399819135665894,
+  "marks": {
+   "budgets": 6.76,
+   "coach": 10.13,
+   "trend": 15.38
+  }
+ },
+ "log": {
+  "duration": 19.901775121688843,
+  "marks": {
+   "expense-added": 6.88,
+   "income-added": 15.83
+  }
+ },
+ "mobile": {
+  "duration": 16.923676013946533,
+  "marks": {}
+ },
+ "persist": {
+  "duration": 2.9802510738372803,
+  "marks": {}
+ },
+ "persist2": {
+  "duration": 4.17977499961853,
+  "marks": {}
+ },
+ "validate": {
+  "duration": 16.786646127700806,
+  "marks": {
+   "no-category": 3.93,
+   "bad-amount": 9.7,
+   "future": 14.07
+  }
+ }
+}
