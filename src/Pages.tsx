@@ -40,7 +40,7 @@ export function History({ ledger, today, filters, setFilters, onOpen }: {
 
   return <div className="page page-narrow">
     <header className="page-head">
-      <div><h1>History</h1><p>Every entry, newest first. Tap one to edit or delete it.</p></div>
+      <div><h1>History</h1><p>Every entry, newest first. Open one to edit or delete it.</p></div>
       <button type="button" className="btn" onClick={exportCsv} disabled={!matches.length}><Download size={15} aria-hidden="true" />Export CSV</button>
     </header>
     <section className="filters" aria-label="Search and filters">
@@ -65,7 +65,7 @@ export function History({ ledger, today, filters, setFilters, onOpen }: {
       {active && <button type="button" className="link" onClick={() => setFilters(blankFilters)}><X size={14} aria-hidden="true" />Clear filters</button>}
     </div>
     {dateError ? <p className="form-error" role="alert">Enter valid dates with the start on or before the end.</p>
-      : !matches.length ? <div className="empty"><p>{ledger.records.length ? 'No entries match these filters.' : 'Nothing logged yet. Tap + to add your first entry.'}</p></div>
+      : !matches.length ? <div className="empty"><p>{ledger.records.length ? 'No entries match these filters.' : 'Nothing logged yet. Add your first entry with the + button.'}</p></div>
       : <section className="card" aria-label="Entries">
         <TransactionList records={matches.slice(0, count)} balances={balances} today={today} onOpen={onOpen} />
         {matches.length > count && <div className="more-row">
