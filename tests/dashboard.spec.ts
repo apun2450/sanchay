@@ -203,3 +203,28 @@ test('corrupted storage falls back safely and reports it', async ({ page }) => {
   await expect(page.getByRole('alert')).toContainText('could not be read')
   await expect(page.getByRole('note')).toContainText('Demo mode')
 })
+
+test('long histories load in pages and filters still cover every entry', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (sessionStorage.getItem('seeded')) return
+    const empty = { records: [], goal: null, budget: null, categoryBudgets: {} }
+    const records = Array.from({ length: 450 }, (_, i) => ({
+      id: 'r' + i, kind: 'expense', category: i % 2 ? 'Transport' : 'Food & drinks', paise: 1000, note: 'Entry ' + i, createdAt: i,
+      date: new Date(Date.UTC(2024, 0, 1) + Math.floor(i / 3) * 86_400_000).toISOString().slice(0, 10),
+    }))
+    localStorage.setItem('sanchay.ledger.v2', JSON.stringify({ mode: 'personal', demo: empty, personal: { ...empty, records } }))
+    sessionStorage.setItem('seeded', '1')
+  })
+  await page.goto('/#/history')
+  await expect(page.getByText('450 entries')).toBeVisible()
+  await expect(page.getByText('Showing 200 of 450')).toBeVisible()
+  await page.getByRole('button', { name: 'Show 200 more' }).click()
+  await expect(page.getByText('Showing 400 of 450')).toBeVisible()
+  await page.getByRole('button', { name: 'Show 50 more' }).click()
+  await expect(page.getByText(/^Showing/)).toHaveCount(0)
+  await expect(page.getByRole('button', { name: /^Edit Entry 0 / })).toBeVisible()
+  // A new filter starts again from the first page.
+  await page.getByLabel('Category').selectOption('Transport')
+  await expect(page.getByText('225 entries')).toBeVisible()
+  await expect(page.getByText('Showing 200 of 225')).toBeVisible()
+})

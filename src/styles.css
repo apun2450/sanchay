@@ -470,3 +470,4 @@ main { max-width: 1160px; margin: 0 auto; padding: 20px 24px 40px; }
   .topbar, .tabbar, .notice, .footer, .quicklog, .filters { display: none !important; }
   .card { border: 0; box-shadow: none; }
 }
+.more-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; font-size: .92rem; color: var(--ink-3); }

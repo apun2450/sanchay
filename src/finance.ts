@@ -38,9 +38,12 @@ export function shiftDay(value: string, days: number) {
   return new Date(Date.parse(value + 'T00:00:00Z') + days * DAY_MS).toISOString().slice(0, 10)
 }
 
+// Building an Intl formatter is far slower than using one, and search formats every record.
+const dayMonth = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+const dayMonthYear = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+
 export function displayDate(value: string, year = false) {
-  return new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: year ? 'numeric' : undefined, timeZone: 'UTC' })
-    .format(new Date(value + 'T00:00:00Z'))
+  return (year ? dayMonthYear : dayMonth).format(new Date(value + 'T00:00:00Z'))
 }
 
 export const MIN_DATE = '2000-01-01'

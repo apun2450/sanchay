@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react'
 import { Download, Pencil, Search, X } from 'lucide-react'
 import { approx, categories, categoryBudgetUse, coachInsights, filtered, money, monthLabel, monthPace, noSpendStreak, runningBalances, toCsv, totals, trendLength, validDate } from './finance'
 import type { Filters, Ledger, Transaction } from './finance'
@@ -8,6 +9,8 @@ import { SegmentedControl } from './vyrn/ui/segmented-control'
 import { CategoryIcon, TransactionList } from './ui'
 
 export const blankFilters: Filters = { category: '', from: '', to: '', query: '', kind: '' }
+/** Long histories render in pages so the list stays quick with thousands of entries. */
+const PAGE = 200
 const kindItems = [{ value: '', label: 'All' }, { value: 'expense', label: 'Spent' }, { value: 'income', label: 'Received' }]
 
 export function History({ ledger, today, filters, setFilters, onOpen }: {
@@ -19,9 +22,12 @@ export function History({ ledger, today, filters, setFilters, onOpen }: {
 }) {
   const update = <K extends keyof Filters>(key: K, value: Filters[K]) => setFilters({ ...filters, [key]: value })
   const dateError = (filters.from && !validDate(filters.from)) || (filters.to && !validDate(filters.to)) || (filters.from && filters.to && filters.from > filters.to)
-  const matches = dateError ? [] : filtered(ledger.records, filters)
+  const matches = useMemo(() => dateError ? [] : filtered(ledger.records, filters), [dateError, ledger.records, filters])
+  const filterKey = JSON.stringify(filters)
+  const [shown, setShown] = useState({ key: filterKey, count: PAGE })
+  const count = shown.key === filterKey ? shown.count : PAGE
   const sums = totals(matches)
-  const balances = runningBalances(ledger.records)
+  const balances = useMemo(() => runningBalances(ledger.records), [ledger.records])
   const active = Boolean(filters.query || filters.category || filters.from || filters.to || filters.kind)
 
   function exportCsv() {
@@ -60,7 +66,13 @@ export function History({ ledger, today, filters, setFilters, onOpen }: {
     </div>
     {dateError ? <p className="form-error" role="alert">Enter valid dates with the start on or before the end.</p>
       : !matches.length ? <div className="empty"><p>{ledger.records.length ? 'No entries match these filters.' : 'Nothing logged yet. Tap + to add your first entry.'}</p></div>
-      : <section className="card" aria-label="Entries"><TransactionList records={matches} balances={balances} today={today} onOpen={onOpen} /></section>}
+      : <section className="card" aria-label="Entries">
+        <TransactionList records={matches.slice(0, count)} balances={balances} today={today} onOpen={onOpen} />
+        {matches.length > count && <div className="more-row">
+          <p>Showing {count} of {matches.length}</p>
+          <button type="button" className="btn" onClick={() => setShown({ key: filterKey, count: count + PAGE })}>Show {Math.min(PAGE, matches.length - count)} more</button>
+        </div>}
+      </section>}
     {matches.length > 0 && <p className="footnote">“Balance” is your whole balance just after that entry.</p>}
   </div>
 }

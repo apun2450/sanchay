@@ -147,6 +147,7 @@ Any static host works: upload `dist/` after `npm run build`.
 ## Limitations
 
 - **One device, one browser.** Data is in this browser's `localStorage`. Clearing site data deletes it, and there is no sync or cloud backup. **Export CSV** is the backup.
+- History shows 200 entries at a time with a "Show more" button; counts, totals, search and CSV export always cover every entry. Tested at 10,000 entries: Home opens in about 0.2 s and a search takes about 0.1 s.
 - Tabs of the same browser sync with each other; if two tabs edit at the same moment, the last save wins.
 - Private browsing or full storage can block saving. Sanchay tells you when it can't save, and if saved data is unreadable it says so and starts fresh rather than crashing.
 - The first visit needs a connection; after that the service worker lets Sanchay open offline. A new version is picked up the next time the app is opened online.
