@@ -1,17 +1,16 @@
-# MoneyWise · Two-minute IAIB demonstration
+# Sanchay · two-minute IAIB demo
 
-### Before starting
+**Before starting:** open Sanchay. It starts on the fictional demo ("Riya, Class 11"). Choose **Reset demo** so the numbers are fresh. The demo is generated relative to today, so exact amounts vary by date; read them off the screen.
 
-Open MoneyWise in fictional demo mode. Select **Reset demo** and confirm. Keep **This month** selected. Bookmark the current day in the date picker so you can select it quickly.
-
-| Time | On screen | Say |
+| Time | Do | Say |
 | --- | --- | --- |
-| 0:00–0:17 | Point to the three totals, category chart, and savings card. | “MoneyWise tracks pocket money in rupees. This fictional ledger has ₹5,250 in income and ₹2,010 in expenses, leaving ₹3,240. The chart shows each category’s share of spending. Our headphones goal uses the current balance and shows its target date and progress.” |
-| 0:17–0:41 | Add **Income**, ₹200, **Allowance**, note **Extra allowance**. Then add **Expense**, ₹80.50, **Food & drinks**, note **Demo snack**. Keep today’s date for both. | “A transaction takes an amount, date and category, with an optional note. I’m adding allowance and a snack expense. The totals, chart and daily savings amount change as soon as each entry is saved. Amounts are stored as whole paise.” |
-| 0:41–0:52 | Refresh the browser. Point to the new balance and recent entries. | “Both records are still here after refreshing. The ledger is saved in this browser and opens again with the same records.” |
-| 0:52–1:12 | Open **Transactions**. Search **Demo snack**, pick **Food & drinks**, and set **From** and **To** to today. | “I can search the note, filter by category, and narrow results to an inclusive date range. All three filters work together.” |
-| 1:12–1:34 | Edit **Demo snack** to ₹60.50 and save. Reopen it, choose **Delete transaction**, then confirm. Return to **Overview**. | “I can correct a record or delete it. The balance, category shares and goal progress recalculate from the updated ledger.” |
-| 1:34–1:53 | Open **Edit savings goal**, change the target to ₹5,500 and save. Point to the progress bar and daily amount. | “Changing the target recalculates the gap and the required savings per day. The progress bar uses the current balance. If the deadline passes or the balance reaches the target, the alert changes automatically.” |
-| 1:53–2:00 | Open **Goals & budget**, then point to the coach. | “The budget, no-spend streak and milestones are available here. The money coach uses rules that run locally.” |
+| 0:00–0:20 | Point to the balance, the summary sentence, then the savings bond on the right. | "Sanchay is a pocket-money passbook for students. This is Riya's statement, all fictional. She has this much in hand; this month this much came in and this much went out. She's saving for a bicycle: the bond shows how far she's got and exactly how much to save each day to make the date." **(Dashboard, savings goal)** |
+| 0:20–0:40 | Tap **Log quickly → Food & drinks**, type `45`, note `Samosa`, **Add expense**. Then **New entry → Income**, `200`, Gifts. | "Logging takes two taps: pick a category, type the amount. Income works the same way. Everything updates at once and is saved in the browser; there's no login." **(Log income and expenses)** |
+| 0:40–1:00 | Scroll to **Spending pace** and hover the line; then **Where it went**, switch Month → 7 days. | "This chart is her running total against the budget line. At this pace she'll overspend, and it tells her the safe amount per day. Below, where the money went, with each category's limit marked." **(Charts)** |
+| 1:00–1:20 | Read the top **Coach's notes**, then open **Coach**. | "The coach writes notes from her own numbers: she's on pace to overspend, she's a few days behind on the bicycle, food is up on last month. There's no AI here, just clear rules, and they're all listed on this page." **(Money coach)** |
+| 1:20–1:45 | Open **Passbook**. Search `samosa`. Clear, choose **Spent** and **Food & drinks**. Tap the Samosa line, change to `40`, **Save changes**. Tap again, **Delete**, then **Undo** in the toast. | "Every entry, with a running balance like a real passbook. Search, filter by type, category and dates. Tap to edit or delete, and a mistaken delete can be undone." **(Transaction history)** |
+| 1:45–2:00 | Open **Plan**: milestones and budgets. Then **Switch to my data**. | "Plan shows milestones and monthly budgets per category. And for real use, 'Switch to my data' gives a clean ledger that never mixes with the demo. It works just as well on a phone." |
 
-Reset the fictional demo after the presentation. The personal workspace is independent.
+Afterwards choose **View demo** and **Reset demo**. The personal ledger is kept separately.
+
+**Phone version:** the same flow works with the bottom tab bar; the centre **+** opens the entry sheet.
