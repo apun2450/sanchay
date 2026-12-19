@@ -1,11 +1,11 @@
-import { Download, Flame, Pencil, Search, X } from 'lucide-react'
-import { approx, categories, categoryBudgetUse, coachInsights, filtered, money, monthLabel, monthPace, noSpendStreak, toCsv, totals, validDate } from './finance'
+import { Download, Pencil, Search, X } from 'lucide-react'
+import { approx, categories, categoryBudgetUse, coachInsights, filtered, money, monthLabel, monthPace, noSpendStreak, runningBalances, toCsv, totals, trendLength, validDate } from './finance'
 import type { Filters, Ledger, Transaction } from './finance'
 import { TrendChart } from './Charts'
-import { GoalPanel, InsightList } from './Home'
+import { GoalPanel, Notes } from './Home'
 import { Progress } from './vyrn/ui/progress'
 import { SegmentedControl } from './vyrn/ui/segmented-control'
-import { CategoryIcon, relativeDay, TransactionRow } from './ui'
+import { CategoryIcon, Passbook } from './ui'
 
 export const blankFilters: Filters = { category: '', from: '', to: '', query: '', kind: '' }
 const kindItems = [{ value: '', label: 'All' }, { value: 'expense', label: 'Spent' }, { value: 'income', label: 'Received' }]
@@ -21,13 +21,8 @@ export function History({ ledger, today, filters, setFilters, onOpen }: {
   const dateError = (filters.from && !validDate(filters.from)) || (filters.to && !validDate(filters.to)) || (filters.from && filters.to && filters.from > filters.to)
   const matches = dateError ? [] : filtered(ledger.records, filters)
   const sums = totals(matches)
+  const balances = runningBalances(ledger.records)
   const active = Boolean(filters.query || filters.category || filters.from || filters.to || filters.kind)
-  const groups: [string, Transaction[]][] = []
-  for (const record of matches) {
-    const last = groups.at(-1)
-    if (last && last[0] === record.date) last[1].push(record)
-    else groups.push([record.date, [record]])
-  }
 
   function exportCsv() {
     const blob = new Blob([toCsv(matches)], { type: 'text/csv;charset=utf-8' })
@@ -39,39 +34,34 @@ export function History({ ledger, today, filters, setFilters, onOpen }: {
 
   return <div className="page page-narrow">
     <header className="page-head">
-      <div><p className="eyebrow">Ledger</p><h1>History</h1></div>
-      <button type="button" className="btn-quiet" onClick={exportCsv} disabled={!matches.length}><Download size={16} aria-hidden="true" />Export CSV</button>
+      <div><p className="kicker">Every entry, newest first</p><h1>Passbook</h1></div>
+      <button type="button" className="btn" onClick={exportCsv} disabled={!matches.length}><Download size={15} aria-hidden="true" />Export CSV</button>
     </header>
     <section className="filters" aria-label="Search and filters">
       <label className="search"><Search size={17} aria-hidden="true" /><span className="sr-only">Search</span>
-        <input type="search" placeholder="Search notes, categories, amounts" value={filters.query} onChange={event => update('query', event.target.value)} />
+        <input type="search" placeholder="Search notes, categories, amounts, dates" value={filters.query} onChange={event => update('query', event.target.value)} />
       </label>
       <div className="filter-row">
         <SegmentedControl label="Entry type" size="sm" items={kindItems} value={filters.kind ?? ''} onValueChange={value => setFilters({ ...filters, kind: value as Filters['kind'], category: '' })} />
-        <label className="select"><span className="sr-only">Category</span>
+        <label className="field-select"><span className="sr-only">Category</span>
           <select value={filters.category} onChange={event => update('category', event.target.value)}>
             <option value="">All categories</option>
             {Object.entries(categories).filter(([kind]) => !filters.kind || kind === filters.kind).map(([kind, options]) =>
               <optgroup key={kind} label={kind === 'income' ? 'Income' : 'Spending'}>{options.map(category => <option key={category}>{category}</option>)}</optgroup>)}
           </select>
         </label>
-        <label className="date-filter"><span>From</span><input type="date" value={filters.from} onChange={event => update('from', event.target.value)} /></label>
-        <label className="date-filter"><span>To</span><input type="date" value={filters.to} onChange={event => update('to', event.target.value)} /></label>
-      </div>
-      <div className="filter-summary">
-        <p aria-live="polite"><strong>{matches.length} {matches.length === 1 ? 'entry' : 'entries'}</strong>{matches.length ? <> · <span className="in">+{money(sums.income)}</span> · <span className="out">−{money(sums.expenses)}</span></> : null}</p>
-        {active && <button type="button" className="link" onClick={() => setFilters(blankFilters)}><X size={15} aria-hidden="true" />Clear filters</button>}
+        <label className="field-date"><span>From</span><input type="date" value={filters.from} onChange={event => update('from', event.target.value)} /></label>
+        <label className="field-date"><span>To</span><input type="date" value={filters.to} onChange={event => update('to', event.target.value)} /></label>
       </div>
     </section>
+    <div className="tally">
+      <p aria-live="polite"><strong>{matches.length} {matches.length === 1 ? 'entry' : 'entries'}</strong>{matches.length ? <><span className="sep">·</span><span className="in">in {money(sums.income)}</span><span className="sep">·</span><span className="out">out {money(sums.expenses)}</span></> : null}</p>
+      {active && <button type="button" className="link" onClick={() => setFilters(blankFilters)}><X size={14} aria-hidden="true" />Clear filters</button>}
+    </div>
     {dateError ? <p className="form-error" role="alert">Enter valid dates with the start on or before the end.</p>
-      : !matches.length ? <div className="empty"><Search size={22} aria-hidden="true" /><p>{ledger.records.length ? 'No entries match these filters.' : 'Nothing logged yet. Use the + button to add your first entry.'}</p></div>
-      : <div className="day-groups">{groups.map(([date, records]) => {
-        const day = totals(records)
-        return <section key={date} className="day-group" aria-label={relativeDay(date, today)}>
-          <header><h2>{relativeDay(date, today)}</h2><span>{day.balance >= 0 ? '+' : '−'}{money(Math.abs(day.balance))}</span></header>
-          <ul className="tx-list">{records.map(record => <TransactionRow key={record.id} record={record} today={today} onOpen={onOpen} showDate={false} />)}</ul>
-        </section>
-      })}</div>}
+      : !matches.length ? <div className="empty"><p>{ledger.records.length ? 'No entries match these filters.' : 'Nothing logged yet. Use + New entry to add your first.'}</p></div>
+      : <Passbook records={matches} balances={balances} today={today} onOpen={onOpen} caption="Passbook entries" />}
+    {matches.length > 0 && <p className="footnote">Balance is your whole balance after each entry, in the order the entries happened.</p>}
   </div>
 }
 
@@ -81,48 +71,67 @@ export function Plan({ ledger, today, onGoal, onBudget }: { ledger: Ledger; toda
   const uses = categoryBudgetUse(ledger.records, today, ledger.categoryBudgets).filter(use => use.limit !== null)
   const streak = noSpendStreak(ledger.records, today)
   const over = ledger.budget !== null && pace.spent > ledger.budget
+  const hasBudgets = ledger.budget !== null || uses.length > 0
   return <div className="page">
-    <header className="page-head"><div><p className="eyebrow">Goals &amp; budgets</p><h1>Plan</h1></div></header>
-    <div className="plan-grid">
+    <header className="page-head"><div><p className="kicker">Goal, milestones and budgets</p><h1>Plan</h1></div></header>
+    <div className="two-col">
       <GoalPanel goal={ledger.goal} balance={balance} today={today} onEdit={onGoal} detailed />
-      <div className="plan-side">
-        <section className="section" aria-labelledby="budget-heading">
-          <header className="section-head">
-            <div><h2 id="budget-heading">Monthly budget</h2><p>{monthLabel(today.slice(0, 7), true)}</p></div>
-            <button type="button" className="icon-btn" onClick={onBudget} aria-label={ledger.budget || uses.length ? 'Edit monthly budgets' : 'Set monthly budgets'}><Pencil size={16} aria-hidden="true" /></button>
+      <div className="stack">
+        <section className="block" aria-labelledby="budget-heading">
+          <header className="block-head">
+            <div><h2 id="budget-heading">Monthly budget</h2><p>{monthLabel(today.slice(0, 7), true)} · resets on the 1st</p></div>
+            <button type="button" className="btn small" onClick={onBudget} aria-label={hasBudgets ? 'Edit monthly budgets' : 'Set monthly budgets'}><Pencil size={14} aria-hidden="true" />{hasBudgets ? 'Edit' : 'Set'}</button>
           </header>
           {ledger.budget !== null ? <div className="budget">
-            <p className="budget-figure"><strong>{money(pace.spent)}</strong> of {money(ledger.budget)}</p>
-            <Progress label="Monthly budget used" value={Math.min(pace.spent, ledger.budget)} max={ledger.budget} size="lg" tone={over ? 'destructive' : pace.spent / ledger.budget > 0.85 ? 'warning' : 'success'} />
-            <p className={'budget-note' + (over ? ' over' : '')}>{over ? `${money(pace.spent - ledger.budget)} over budget` : `${money(ledger.budget - pace.spent)} left · about ${approx(pace.dailyAllowance ?? 0)} a day for ${pace.remainingDays} ${pace.remainingDays === 1 ? 'day' : 'days'}`}</p>
-          </div> : <div className="empty-inline"><p>Set a spending limit for the month and per category. The coach will warn you before you overspend.</p><button type="button" className="btn-quiet" onClick={onBudget}>Set budgets</button></div>}
-          {uses.length > 0 && <ul className="cat-budgets" aria-label="Category limits">
-            {uses.map(use => <li key={use.category}>
-              <div className="cat-budget-head"><span><CategoryIcon category={use.category} size={15} />{use.category}</span><span className={use.over ? 'out' : ''}>{money(use.spent)} / {money(use.limit!)}</span></div>
-              <Progress label={`${use.category} limit used`} value={Math.min(use.spent, use.limit!)} max={use.limit!} size="sm" tone={use.over ? 'destructive' : use.ratio! > 0.85 ? 'warning' : 'success'} />
-            </li>)}
-          </ul>}
+            <p className="budget-figure"><strong>{money(pace.spent)}</strong> spent of {money(ledger.budget)}</p>
+            <Progress label="Monthly budget used" value={Math.min(pace.spent, ledger.budget)} max={ledger.budget} size="lg" sheen={false} tone={over ? 'destructive' : pace.spent / ledger.budget > 0.85 ? 'warning' : 'success'} />
+            <p className={'budget-note' + (over ? ' out' : '')}>{over ? `${money(pace.spent - ledger.budget)} over budget` : `${money(ledger.budget - pace.spent)} left: about ${approx(pace.dailyAllowance ?? 0)} a day for ${pace.remainingDays} ${pace.remainingDays === 1 ? 'day' : 'days'}`}</p>
+          </div> : !uses.length && <div className="quiet-box"><p>Set a spending limit for the month, and for any category. The coach warns you before you overspend.</p><button type="button" className="btn ink" onClick={onBudget}>Set budgets</button></div>}
+          {uses.length > 0 && <table className="limits">
+            <caption className="sr-only">Category limits this month</caption>
+            <thead><tr><th scope="col">Category</th><th scope="col">Spent</th><th scope="col">Limit</th></tr></thead>
+            <tbody>{uses.map(use => <tr key={use.category} className={use.over ? 'over' : ''}>
+              <th scope="row"><span><CategoryIcon category={use.category} size={14} />{use.category}</span>
+                <Progress label={`${use.category} limit used`} value={Math.min(use.spent, use.limit!)} max={use.limit!} size="sm" sheen={false} tone={use.over ? 'destructive' : use.ratio! > 0.85 ? 'warning' : 'success'} /></th>
+              <td>{money(use.spent)}</td>
+              <td>{money(use.limit!)}</td>
+            </tr>)}</tbody>
+          </table>}
         </section>
-        <section className="section streak" aria-labelledby="streak-heading">
-          <Flame size={22} aria-hidden="true" />
-          <div><h2 id="streak-heading">No-spend streak</h2><p><strong>{streak} {streak === 1 ? 'day' : 'days'}</strong> without logging an expense, counting today.</p></div>
+        <section className="block streak" aria-labelledby="streak-heading">
+          <p className="streak-figure" aria-hidden="true">{streak}</p>
+          <div><h2 id="streak-heading">No-spend streak</h2><p><strong>{streak} {streak === 1 ? 'day' : 'days'}</strong> in a row without logging an expense, counting today.</p></div>
         </section>
       </div>
     </div>
   </div>
 }
 
+const rules = [
+  ['Budget pace', 'Projects month-end spending from your daily average so far and compares it with your budget.'],
+  ['Category limits', 'Flags any category that has passed its monthly limit.'],
+  ['Goal schedule', 'Compares what you actually saved per day (over up to the last 90 days) with what the goal needs.'],
+  ['Month on month', 'Spots a category that rose by 25% or more against the same days of last month.'],
+  ['Habits', 'Finds small purchases that add up, weekend-heavy spending, your savings rate and no-spend streaks.'],
+]
+
 export function Coach({ ledger, today }: { ledger: Ledger; today: string }) {
   const insights = coachInsights(ledger, today)
+  const months = trendLength(ledger.records, today)
   return <div className="page">
-    <header className="page-head"><div><p className="eyebrow">Money coach</p><h1>Insights</h1></div></header>
-    <p className="lede narrow">Every insight is calculated on this device from your own entries, using fixed, explainable rules. Nothing is sent anywhere.</p>
-    <div className="coach-grid">
-      <section className="section" aria-labelledby="all-insights"><h2 id="all-insights" className="sr-only">All insights</h2><InsightList insights={insights} /></section>
-      <section className="section" aria-labelledby="trend-heading">
-        <header className="section-head"><div><h2 id="trend-heading">Six-month trend</h2><p>Income against spending by month</p></div></header>
-        <TrendChart records={ledger.records} today={today} />
-      </section>
+    <header className="page-head"><div><p className="kicker">Money coach</p><h1>Notes on your money</h1></div></header>
+    <div className="two-col">
+      <section className="block" aria-labelledby="all-notes"><h2 id="all-notes" className="sr-only">All notes</h2><Notes insights={insights} /></section>
+      <div className="stack">
+        <section className="block" aria-labelledby="trend-heading">
+          <header className="block-head"><div><h2 id="trend-heading">Month by month</h2><p>What came in against what went out, last {months} months</p></div></header>
+          <TrendChart records={ledger.records} today={today} months={months} />
+        </section>
+        <section className="block" aria-labelledby="rules-heading">
+          <header className="block-head"><div><h2 id="rules-heading">How the coach decides</h2><p>Fixed rules that run on this device. No AI model, nothing sent anywhere.</p></div></header>
+          <dl className="rules">{rules.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}</dl>
+        </section>
+      </div>
     </div>
   </div>
 }

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { FlaskConical, History as HistoryIcon, House, Info, Plus, RotateCcw, Sparkles, Target, UserRound } from 'lucide-react'
+import { BookText, House, Info, Plus, Sparkles, Target } from 'lucide-react'
 import { dateKey, displayDate, MAX_RECORDS, money } from './finance'
 import type { CategoryBudgets, Filters, Goal, Kind, Ledger, Transaction } from './finance'
 import { demoLedger, loadSession, parseSession, saveSession, STORAGE_KEY } from './storage'
@@ -13,7 +13,7 @@ import { toast, Toaster } from './vyrn/ui/toast'
 
 const pages = [
   { id: 'home', name: 'Home', icon: House },
-  { id: 'history', name: 'History', icon: HistoryIcon },
+  { id: 'history', name: 'Passbook', icon: BookText },
   { id: 'plan', name: 'Plan', icon: Target },
   { id: 'coach', name: 'Coach', icon: Sparkles },
 ] as const
@@ -123,7 +123,7 @@ export function App() {
   function switchMode() {
     setFilters(blankFilters)
     persist({ ...session, mode: demo ? 'personal' : 'demo' })
-    toast(demo ? 'Switched to your own data' : 'Showing the fictional demo', { description: demo ? 'The demo is kept separately and untouched.' : 'Your own data is kept separately and untouched.' })
+    toast(demo ? 'Now showing your own ledger' : 'Now showing the demo ledger', { description: demo ? 'The demo is kept separately and untouched.' : 'Your own entries are kept separately and untouched.' })
     navigate('home')
   }
 
@@ -132,34 +132,31 @@ export function App() {
 
   return <div className="shell">
     <a className="skip-link" href="#main">Skip to content</a>
-    <header className="topbar">
-      <div className="topbar-inner">
-        <button type="button" className="brand" onClick={() => navigate('home')} aria-label="Sanchay home">
-          <img src="/sanchay.svg" width="32" height="32" alt="" />
-          <span>Sanchay</span>
+    <header className="mast">
+      <div className="mast-inner">
+        <button type="button" className="wordmark" onClick={() => navigate('home')} aria-label="Sanchay home">
+          <img src="/sanchay.svg" width="30" height="30" alt="" />
+          <span className="wordmark-text">Sanchay</span>
+          <span className="wordmark-hi" lang="hi" aria-hidden="true">सञ्चय</span>
         </button>
-        <nav className="nav-desktop" aria-label="Main">
+        <nav className="nav" aria-label="Main">
           {pages.map(({ id, name }) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => navigate(id)}>{name}</button>)}
         </nav>
-        <div className="topbar-actions">
-          <span className="today">{displayDate(today, true)}</span>
-          <button type="button" className={'mode-pill' + (demo ? ' demo' : '')} onClick={switchMode} title={demo ? 'Switch to your own data' : 'Load the fictional demo'}>
-            {demo ? <><FlaskConical size={14} aria-hidden="true" />Demo</> : <><UserRound size={14} aria-hidden="true" />My data</>}
-            <span className="sr-only">{demo ? ': switch to my data' : ': load fictional demo'}</span>
-          </button>
+        <div className="mast-tools">
+          <time className="dateline" dateTime={today}>{new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(today + 'T00:00:00Z'))}</time>
           <button type="button" className="icon-btn" onClick={() => setModal({ kind: 'about' })} aria-label="About Sanchay and credits"><Info size={18} aria-hidden="true" /></button>
-          <button type="button" className="btn-primary add-desktop" onClick={() => openAdd()}><Plus size={17} aria-hidden="true" />New entry <kbd>N</kbd></button>
+          <button type="button" className="btn ink add-desktop" onClick={() => openAdd()}><Plus size={16} aria-hidden="true" />New entry<kbd aria-hidden="true">N</kbd></button>
         </div>
       </div>
     </header>
 
-    {demo && <div className="demo-bar" role="note">
-      <p><FlaskConical size={15} aria-hidden="true" /><span><strong>Fictional demo</strong><span className="demo-more"> · Riya, Class 11. Every name and amount is made up.</span></span></p>
+    <div className={'ledger-strip' + (demo ? ' demo' : '')} role="note">
+      <p>{demo ? <><strong>Demo ledger</strong><span className="strip-more"> · Riya, Class 11 · every name and amount is fictional</span></> : <><strong>Your ledger</strong><span className="strip-more"> · stored only in this browser</span></>}</p>
       <div>
-        <button type="button" onClick={() => setModal({ kind: 'reset' })}><RotateCcw size={14} aria-hidden="true" />Reset demo</button>
-        <button type="button" onClick={switchMode}>Use my own data</button>
+        {demo && <button type="button" onClick={() => setModal({ kind: 'reset' })}>Reset demo</button>}
+        <button type="button" onClick={switchMode}>{demo ? 'Switch to my data' : 'View demo'}</button>
       </div>
-    </div>}
+    </div>
     {warning && <p className="storage-warning" role="alert">{warning}</p>}
 
     <main id="main" tabIndex={-1}>
@@ -168,14 +165,14 @@ export function App() {
       {page === 'plan' && <Plan ledger={ledger} today={today} onGoal={() => setModal({ kind: 'goal' })} onBudget={() => setModal({ kind: 'budget' })} />}
       {page === 'coach' && <Coach ledger={ledger} today={today} />}
       <footer className="footer">
-        <p>Sanchay keeps everything in this browser. No account, no server, no tracking.</p>
+        <p>Sanchay · सञ्चय · keeps everything in this browser. No account, no server, no tracking.</p>
         <button type="button" className="link" onClick={() => setModal({ kind: 'about' })}>About &amp; credits</button>
       </footer>
     </main>
 
     <nav className="tabbar" aria-label="Main">
       {pages.slice(0, 2).map(({ id, name, icon: Icon }) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={21} aria-hidden="true" /><span>{name}</span></button>)}
-      <button type="button" className="tab-add" onClick={() => openAdd()} aria-label="New entry"><Plus size={26} aria-hidden="true" /></button>
+      <button type="button" className="tab-add" onClick={() => openAdd()} aria-label="New entry"><Plus size={24} aria-hidden="true" /></button>
       {pages.slice(2).map(({ id, name, icon: Icon }) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={21} aria-hidden="true" /><span>{name}</span></button>)}
     </nav>
 

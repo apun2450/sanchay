@@ -98,7 +98,7 @@ export function filtered(records: Transaction[], { category, from, to, query, ki
   ).sort(byNewest)
 }
 
-export const byNewest = (a: Transaction, b: Transaction) => b.date.localeCompare(a.date) || (b.createdAt ?? 0) - (a.createdAt ?? 0)
+export const byNewest = (a: Transaction, b: Transaction) => b.date.localeCompare(a.date) || (b.createdAt ?? 0) - (a.createdAt ?? 0) || b.id.localeCompare(a.id)
 
 export function periodRecords(records: Transaction[], today: string, period: 'month' | 'week' | 'all') {
   if (period === 'all') return records
@@ -159,6 +159,26 @@ export function shiftMonth(month: string, delta: number) {
 }
 export function monthLabel(month: string, long = false) {
   return new Intl.DateTimeFormat('en-IN', { month: long ? 'long' : 'short', year: long ? 'numeric' : undefined, timeZone: 'UTC' }).format(new Date(month + '-01T00:00:00Z'))
+}
+
+/** Ledger balance after each entry, in passbook order (oldest first, then order of entry). */
+export function runningBalances(records: Transaction[]) {
+  const ordered = [...records].sort((a, b) => a.date.localeCompare(b.date) || (a.createdAt ?? 0) - (b.createdAt ?? 0) || a.id.localeCompare(b.id))
+  const result = new Map<string, number>()
+  let balance = 0
+  for (const record of ordered) {
+    balance += record.kind === 'income' ? record.paise : -record.paise
+    result.set(record.id, balance)
+  }
+  return result
+}
+
+/** Months to show in a trend: from the first entry's month (at least 3, at most `max`). */
+export function trendLength(records: Transaction[], today: string, max = 6) {
+  const first = records.reduce((oldest, record) => record.date < oldest ? record.date : oldest, today)
+  const [fy, fm] = first.split('-').map(Number)
+  const [ty, tm] = today.split('-').map(Number)
+  return Math.max(3, Math.min(max, (ty - fy) * 12 + (tm - fm) + 1))
 }
 
 /** Income and expenses for each of the last `count` calendar months, oldest first. */

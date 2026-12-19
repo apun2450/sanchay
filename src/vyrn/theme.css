@@ -9,22 +9,22 @@
   :root {
     --background: var(--paper);
     --foreground: var(--ink);
-    --card: var(--paper-2);
+    --card: var(--paper-hi);
     --card-foreground: var(--ink);
-    --popover: var(--paper-2);
+    --popover: var(--paper-hi);
     --popover-foreground: var(--ink);
     --primary: var(--forest);
     --primary-foreground: var(--on-forest);
-    --secondary: var(--paper-3);
+    --secondary: var(--paper-lo);
     --secondary-foreground: var(--ink);
-    --muted: var(--paper-3);
+    --muted: var(--paper-lo);
     --muted-foreground: var(--ink-2);
-    --accent: var(--paper-3);
+    --accent: var(--paper-lo);
     --accent-foreground: var(--ink);
     --destructive: var(--danger);
     --destructive-foreground: #fff;
-    --border: var(--line);
-    --input: var(--line-strong);
+    --border: var(--rule);
+    --input: var(--rule);
     --ring: var(--focus);
     /* Vyrn's live/attention tone. In Sanchay that is growth: the savings green. */
     --signal: var(--forest-2);
@@ -69,7 +69,7 @@
   }
 }
 
-/* shadcn token -> utility mapping. Radii follow Sanchay's softer shapes. */
+/* shadcn token -> utility mapping. Radii follow Sanchay's square, inked shapes. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -89,9 +89,9 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
   --font-sans: var(--font-ui);
 }

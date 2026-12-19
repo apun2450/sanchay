@@ -79,7 +79,7 @@ export function TransactionForm({ record, preset, today, onSave, onDelete }: {
         </div>
       </fieldset>
 
-      <label className="text-field"><span className="field-label">Note <small>optional</small></span>
+      <label className="field"><span className="field-label">Note <small>optional</small></span>
         <input maxLength={140} placeholder={draft.kind === 'expense' ? 'Canteen lunch, metro card…' : 'Pocket money, birthday gift…'} value={draft.note} onChange={event => setDraft({ ...draft, note: event.target.value })} />
       </label>
       {error && <p className="form-error" role="alert">{error}</p>}
@@ -108,14 +108,14 @@ export function GoalForm({ goal, today, onSave, onRemove }: { goal: Goal | null;
       <DialogDescription>Progress counts your whole balance. Sanchay works out how much to put aside each day.</DialogDescription>
     </DialogHeader>
     <DialogBody className="form-body">
-      <label className="text-field"><span className="field-label">Goal name</span>
+      <label className="field"><span className="field-label">Goal name</span>
         <input maxLength={60} placeholder="New bicycle, school trip…" value={name} onChange={event => setName(event.target.value)} />
       </label>
       <div className="two-up">
-        <label className="text-field"><span className="field-label">Target amount (₹)</span>
+        <label className="field"><span className="field-label">Target amount (₹)</span>
           <input inputMode="decimal" maxLength={14} placeholder="5000" value={amount} onChange={event => setAmount(event.target.value)} />
         </label>
-        <label className="text-field"><span className="field-label">Target date</span>
+        <label className="field"><span className="field-label">Target date</span>
           <input type="date" min={today} value={date} onChange={event => setDate(event.target.value)} />
         </label>
       </div>
@@ -159,7 +159,7 @@ export function BudgetForm({ budget, categoryBudgets, onSave }: {
       <DialogDescription>Limits reset on the 1st of every month. Leave a field blank for no limit.</DialogDescription>
     </DialogHeader>
     <DialogBody className="form-body">
-      <label className="text-field"><span className="field-label">Total monthly spending limit (₹)</span>
+      <label className="field"><span className="field-label">Total monthly spending limit (₹)</span>
         <input inputMode="decimal" maxLength={14} placeholder="No limit" value={total} onChange={event => setTotal(event.target.value)} />
       </label>
       <fieldset className="limit-list">

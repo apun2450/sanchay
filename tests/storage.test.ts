@@ -12,7 +12,7 @@ it('round-trips both ledgers, mode, goal, budget and changed records', () => {
   const { session } = loadSession(store, today)
   const first = session.demo.records[0]
   session.mode = 'personal'
-  session.personal = { records: [{ ...first, paise: 345, note: 'Edited' }], goal: session.demo.goal, budget: 10000 }
+  session.personal = { records: [{ ...first, paise: 345, note: "Edited" }], goal: session.demo.goal, budget: 10000, categoryBudgets: { Transport: 500 } }
   session.demo.records.pop()
   expect(saveSession(store, session)).toBe(true)
   expect(loadSession(store, '2026-06-15')).toEqual({ session, warning: '' })

@@ -141,14 +141,14 @@ export function CategoryBars({ records, budgets, showLimits }: { records: Transa
 /* ---------------------------------------------------------------------------------------------
    Six-month trend: income vs spending per month. Two series, so a legend and a table view.
 --------------------------------------------------------------------------------------------- */
-export function TrendChart({ records, today }: { records: Transaction[]; today: string }) {
-  const months = monthlyTrend(records, today, 6)
+export function TrendChart({ records, today, months: count = 6 }: { records: Transaction[]; today: string; months?: number }) {
+  const months = monthlyTrend(records, today, count)
   const [hover, setHover] = useState<number | null>(null)
   const [frame, W] = useWidth()
   const H = W < 420 ? 190 : 220, L = 40, R = 6, T = 12, B = 26
   const { top, ticks } = niceScale(Math.max(...months.map(m => Math.max(m.income, m.expenses))))
   const band = (W - L - R) / months.length
-  const barW = Math.min(22, band / 3.2)
+  const barW = Math.min(26, band / 3.2)
   const y = (paise: number) => T + (1 - paise / top) * (H - T - B)
   const active = hover !== null ? months[hover] : null
   return <figure className="chart">
@@ -157,7 +157,7 @@ export function TrendChart({ records, today }: { records: Transaction[]; today: 
       <span><i className="key-swatch expense" /> Spending</span>
     </div>
     <div className="chart-frame" ref={frame}>
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Income and spending for the last six months" onPointerLeave={() => setHover(null)}>
+      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Income and spending for the last ${count} months`} onPointerLeave={() => setHover(null)}>
         {ticks.map(tick => <g key={tick} className="chart-grid">
           <line x1={L} x2={W - R} y1={y(tick)} y2={y(tick)} />
           <text x={L - 8} y={y(tick)} dy="0.32em" textAnchor="end">{short(tick)}</text>
