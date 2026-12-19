@@ -4,9 +4,12 @@ import { approx, money, monthLabel, monthPace, monthlyTrend, spending } from './
 import type { CategoryBudgets, Transaction } from './finance'
 import { CategoryIcon } from './ui'
 
-/** Compact rupee labels for axes: ₹800, ₹1.2k, ₹12k. */
+/** Compact rupee labels for axes in Indian units: ₹800, ₹1.2k, ₹12k, ₹2.5L, ₹1.2Cr. */
 function short(paise: number) {
   const rupees = paise / 100
+  const unit = (size: number, suffix: string) => '₹' + (rupees / size).toFixed(rupees >= size * 10 ? 0 : 1).replace(/\.0$/, '') + suffix
+  if (rupees >= 1e7) return unit(1e7, 'Cr')
+  if (rupees >= 1e5) return unit(1e5, 'L')
   if (rupees >= 1000) return '₹' + (rupees / 1000).toFixed(rupees >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k'
   return '₹' + Math.round(rupees)
 }

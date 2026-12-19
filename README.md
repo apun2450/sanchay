@@ -108,7 +108,7 @@ All calculations are pure functions with unit tests. React components only displ
 - **Dates** are `YYYY-MM-DD` strings with UTC arithmetic, so time zones and daylight saving cannot shift a day. Entries cannot be in the future or before 2000.
 - **Balance in hand** is all income minus all expenses. **Running balance** in History is accumulated oldest first (date, then creation time).
 - **Savings goal** uses the balance in hand as the amount saved. Daily amount = remaining gap ÷ days left including today, rounded up. Overdue and reached states are shown explicitly.
-- **Spending pace**: projected = spent so far ÷ days elapsed × days in month. Safe per day = (budget − spent before today) ÷ days left including today.
+- **Spending pace**: projected = spent so far ÷ days elapsed × days in month. Safe per day = (budget − spent so far, today included) ÷ days left including today, so it never promises more than is left.
 - **Goal ahead/behind** compares the needed daily amount with your actual net saving per day over the last 90 days (or since your first entry).
 - **Category up** compares this month to the same number of days last month, so early-month figures aren't compared with a full month.
 - **Streak** counts consecutive days without an expense, up to today.

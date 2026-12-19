@@ -207,7 +207,7 @@ export function monthPace(records: Transaction[], today: string, budget: number 
   const points = byDay.slice(0, elapsed).map((paise, index) => { running += paise; return { day: index + 1, spent: paise, total: running } })
   const projected = elapsed ? Math.round(running / elapsed * length) : 0
   const remainingDays = length - elapsed + 1
-  const dailyAllowance = budget === null ? null : Math.max(0, Math.floor((budget - running + (points.at(-1)?.spent ?? 0)) / remainingDays))
+  const dailyAllowance = budget === null ? null : Math.max(0, Math.floor((budget - running) / remainingDays))
   return { points, length, elapsed, spent: running, projected, budget, dailyAllowance, remainingDays }
 }
 

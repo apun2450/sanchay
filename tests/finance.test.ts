@@ -115,8 +115,11 @@ describe('passbook, pace and trends', () => {
     expect(pace.elapsed).toBe(4)
     expect(pace.length).toBe(31)
     expect(pace.projected).toBe(Math.round(3500 / 4 * 31))
-    // Budget minus spending before today, shared over today and the 27 days after it.
+    // What is left of the budget, shared over today and the 27 days after it.
     expect(pace.dailyAllowance).toBe(Math.floor((10000 - 3500) / 28))
+    // Spending already logged today comes out of what is left, so the advice never exceeds it.
+    const spentToday = monthPace([a, b, c, { ...c, id: 'd', date: today, paise: 1400 }], today, 10000)
+    expect(spentToday.dailyAllowance).toBe(Math.floor((10000 - 4900) / 28))
     expect(pace.points.map(p => p.total)).toEqual([2500, 2500, 3500, 3500])
     expect(monthPace([a], today, null).dailyAllowance).toBeNull()
   })

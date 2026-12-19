@@ -139,9 +139,9 @@ main { max-width: 1160px; margin: 0 auto; padding: 20px 24px 40px; }
 .balance-figure { display: inline-flex; align-items: baseline; margin-top: 2px; font-size: 3.1rem; font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
 .balance-figure.negative { color: var(--red); }
 .balance-paise { font-size: .55em; font-weight: 600; color: var(--ink-3); }
-.month-strip { display: grid; grid-template-columns: repeat(3, minmax(0, auto)); justify-content: start; gap: 8px 36px; margin-top: 18px; }
+.month-strip { display: flex; flex-wrap: wrap; gap: 10px 36px; margin-top: 18px; }
 .month-strip dt { font-size: .86rem; color: var(--ink-3); }
-.month-strip dd { font-size: 1.15rem; font-weight: 600; }
+.month-strip dd { font-size: 1.15rem; font-weight: 600; white-space: nowrap; }
 .month-strip .in { color: var(--green-ink); }
 .lead-copy { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 1rem; color: var(--ink-2); max-width: 62ch; }
 .fig { font-weight: 600; white-space: nowrap; }
@@ -422,7 +422,8 @@ main { max-width: 1160px; margin: 0 auto; padding: 20px 24px 40px; }
   .card { padding: 16px; border-radius: 16px; }
   .balance-card { padding: 20px 18px; }
   .balance-figure { font-size: 2.6rem; }
-  .month-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; }
+  .month-strip > div { flex: 1 1 auto; }
+  .month-strip { gap: 10px 20px; }
   .page-head { margin: 4px 0 16px; }
   .page-head h1 { font-size: 1.6rem; }
   .quick-row { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 1px 16px 4px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
