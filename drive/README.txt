@@ -120,3 +120,14 @@ https://github.com/apun2450/sanchay
 Anyone can read it. The full technical README, with
 screenshots, how it is built and how to run the tests,
 is on that page.
+
+
+COPYRIGHT
+
+Copyright (c) 2026 the author (GitHub: apun2450).
+All rights reserved.
+
+The code is public so judges can look at it. That does
+not mean anyone may use it. Please do not copy, reuse,
+change or republish Sanchay's code, design or content
+without written permission from the author.

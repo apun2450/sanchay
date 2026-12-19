@@ -157,4 +157,8 @@ Any static host works: upload `dist/` after `npm run build`.
 
 ## Licence and credits
 
-Sanchay's code is the author's. Vendored Vyrn UI files keep their MIT licence in `src/vyrn/LICENSE`. The Hind font is under the SIL Open Font Licence; Lucide icons under ISC; React, Radix, Motion, Tailwind, clsx, tailwind-merge and class-variance-authority under MIT.
+**Copyright © 2026 the author ([apun2450](https://github.com/apun2450)). All rights reserved.**
+
+This repository is public so that IAIB 2026 judges can review it. That does not make the code free to use. Please do not copy, reuse, modify or republish Sanchay's code, design or content, in whole or in part, without written permission from the author. Viewing it here is fine.
+
+Third-party parts keep their own licences: vendored Vyrn UI files are MIT licensed (see `src/vyrn/LICENSE`). The Hind font is under the SIL Open Font Licence; Lucide icons under ISC; React, Radix, Motion, Tailwind, clsx, tailwind-merge and class-variance-authority under MIT.
