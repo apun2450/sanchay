@@ -1,6 +1,6 @@
 # MoneyWise · IAIB 2026
 
-MoneyWise is a pocket money and savings tracker for students. The **Paise Compass** repository contains the full React and TypeScript application. It runs entirely in the browser and requires no accounts or configuration.
+MoneyWise is a pocket money and savings tracker for students. The **Sanchay** repository contains the full React and TypeScript application. It runs entirely in the browser and requires no accounts or configuration.
 
 ## Features
 
