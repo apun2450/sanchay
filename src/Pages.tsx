@@ -136,7 +136,7 @@ export function Coach({ ledger, today }: { ledger: Ledger; today: string }) {
       <section className="card" aria-labelledby="all-notes"><h2 id="all-notes" className="sr-only">All notes</h2><Notes insights={insights} /></section>
       <div className="stack">
         <section className="card" aria-labelledby="trend-heading">
-          <header className="card-head"><div><h2 id="trend-heading">Month by month</h2><p>Money in and money spent, last {months} months</p></div></header>
+          <header className="card-head"><div><h2 id="trend-heading">Month by month</h2><p>Money in and money spent, last {months} months, with {monthLabel(today.slice(0, 7), true)} up to today</p></div></header>
           <TrendChart records={ledger.records} today={today} months={months} />
         </section>
         <section className="card" aria-labelledby="rules-heading">
