@@ -437,7 +437,7 @@ main { max-width: 1160px; margin: 0 auto; padding: 20px 24px 40px; }
   .steps li { grid-template-columns: 32px minmax(0, 1fr); }
   .steps li .btn { grid-column: 2; justify-self: start; }
   .footer { flex-direction: column; align-items: flex-start; }
-  .submit-button { flex: 1; }
+  .submit-button { flex: 1 0 auto; }
 
   .tabbar {
     position: fixed; inset: auto 0 0; z-index: 30; display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;

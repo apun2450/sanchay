@@ -46,6 +46,8 @@ for (const width of [320, 390, 768, 1440]) {
     const box = await dialog.boundingBox()
     expect(box!.x).toBeGreaterThanOrEqual(0)
     expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1)
+    const submit = await dialog.getByRole('button', { name: 'Add expense' }).boundingBox()
+    expect(submit!.height).toBeGreaterThanOrEqual(36) // a stacked footer once squashed it to 20px
     await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
   })
@@ -232,6 +234,8 @@ test('long histories load in pages and filters still cover every entry', async (
 test('a backup can be downloaded and restored after the browser data is lost', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: 'Switch to my data' }).click()
+  const toastBox = await page.getByText('Now showing your own ledger').boundingBox()
+  expect(toastBox!.width).toBeGreaterThan(200) // toasts keep a readable width on phones
   await newEntry(page, { kind: 'Income', amount: '700', category: 'Gifts', note: 'Diwali gift' })
   await page.getByRole('button', { name: 'About Sanchay and credits' }).click()
   const download = page.waitForEvent('download')

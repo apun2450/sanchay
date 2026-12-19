@@ -20,3 +20,12 @@
 /* Vyrn's DialogTitle sets its own size as a utility, which outranks the sanchay layer.
    Unlayered, this restores Sanchay's dialog title size. */
 [data-slot="dialog-title"].sheet-title { font-size: 1.3rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+
+/* Vyrn's Toaster uses one offset for every edge. Ours is 88px to clear the phone tab bar,
+   which would also squeeze toasts to 184px wide on a 360px phone, so the width keeps a 16px side margin. */
+[data-slot="toaster-list"] { width: min(356px, calc(100vw - 32px)) !important; }
+
+/* Vyrn lightens a primary button on hover and press by mixing it towards the page colour.
+   With our mid green that drops white text below 4.5:1, so hover and press darken instead. */
+[data-slot="button"][data-variant="primary"]:hover:not(:disabled):not([aria-disabled="true"]) { background-color: color-mix(in oklab, var(--primary) 86%, black); }
+[data-slot="button"][data-variant="primary"]:active:not(:disabled):not([aria-disabled="true"]) { background-color: color-mix(in oklab, var(--primary) 76%, black); }
