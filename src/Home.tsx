@@ -68,7 +68,7 @@ export function GoalPanel({ goal, balance, today, onEdit, detailed = false }: { 
       {stops.map(stop => <li key={stop.mark} className={stop.reached ? 'reached' : stop === next ? 'next' : ''}>
         <span className="stop-mark">{stop.mark}%</span>
         <span className="stop-amount">{money(stop.amount)}</span>
-        {stop.reached ? <span className="stamp">Reached</span> : <span className="stop-state">{stop === next ? money(stop.toGo) + ' to go' : 'Ahead'}</span>}
+        {stop.reached ? <span className="stamp">Reached</span> : <span className="stop-state">{money(stop.toGo)} to go</span>}
       </li>)}
     </ol>}
   </section>
