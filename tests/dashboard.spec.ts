@@ -60,6 +60,8 @@ test('entries are validated before they are saved', async ({ page }) => {
   const dialog = page.getByRole('dialog', { name: 'New entry' })
   await dialog.getByRole('button', { name: 'Add expense' }).click()
   await expect(dialog.getByRole('alert')).toContainText('Choose a category')
+  // The sheet scrolls on short screens; the message must not be hidden below the fold.
+  await expect(dialog.getByRole('alert')).toBeInViewport()
   await dialog.getByRole('radio', { name: 'Transport' }).check()
   await dialog.getByRole('button', { name: 'Add expense' }).click()
   await expect(dialog.getByRole('alert')).toContainText('amount')

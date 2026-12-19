@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Trash2 } from 'lucide-react'
 import { categories, goalError, MIN_DATE, parsePaise, shiftDay, transactionError } from './finance'
@@ -7,6 +7,14 @@ import { SegmentedControl } from './vyrn/ui/segmented-control'
 import { Button } from './vyrn/ui/button'
 import { DialogBody, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './vyrn/ui/dialog'
 import { CategoryIcon } from './ui'
+
+/** A form's error message. Sheets scroll on short screens, so bring the message into view
+    when it appears; otherwise a tap on the submit button could seem to do nothing. */
+function FormError({ error }: { error: string }) {
+  const ref = useRef<HTMLParagraphElement>(null)
+  useEffect(() => { if (error) ref.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }) }, [error])
+  return error ? <p ref={ref} className="form-error" role="alert">{error}</p> : null
+}
 
 /** Paise to an editable rupee string without needless ".00". */
 export const toInput = (paise: number) => (paise % 100 ? (paise / 100).toFixed(2) : String(paise / 100))
@@ -82,7 +90,7 @@ export function TransactionForm({ record, preset, today, onSave, onDelete }: {
       <label className="field"><span className="field-label">Note <small>optional</small></span>
         <input maxLength={140} placeholder={draft.kind === 'expense' ? 'Canteen lunch, metro card…' : 'Pocket money, birthday gift…'} value={draft.note} onChange={event => setDraft({ ...draft, note: event.target.value })} />
       </label>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      <FormError error={error} />
     </DialogBody>
     <DialogFooter className="form-footer">
       {record && <Button type="button" variant="ghost" className="delete-button" onClick={onDelete}><Trash2 aria-hidden="true" />Delete</Button>}
@@ -119,7 +127,7 @@ export function GoalForm({ goal, today, onSave, onRemove }: { goal: Goal | null;
           <input type="date" min={today} value={date} onChange={event => setDate(event.target.value)} />
         </label>
       </div>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      <FormError error={error} />
     </DialogBody>
     <DialogFooter className="form-footer">
       {goal && <Button type="button" variant="ghost" className="delete-button" onClick={onRemove}>Remove goal</Button>}
@@ -170,7 +178,7 @@ export function BudgetForm({ budget, categoryBudgets, onSave }: {
             onChange={event => setLimits({ ...limits, [category]: event.target.value })} />
         </label>)}
       </fieldset>
-      {error && <p className="form-error" role="alert">{error}</p>}
+      <FormError error={error} />
     </DialogBody>
     <DialogFooter className="form-footer">
       <Button type="submit" size="lg" className="submit-button">Save budgets</Button>
