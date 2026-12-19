@@ -33,7 +33,7 @@ export function History({ ledger, today, filters, setFilters, onOpen }: {
   function exportCsv() {
     const blob = new Blob([toCsv(matches)], { type: 'text/csv;charset=utf-8' })
     const url = URL.createObjectURL(blob)
-    const link = Object.assign(document.createElement('a'), { href: url, download: `sanchay-${today}.csv` })
+    const link = Object.assign(document.createElement('a'), { href: url, download: `arthya-${today}.csv` })
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }

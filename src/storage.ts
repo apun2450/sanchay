@@ -1,7 +1,9 @@
 import { categories, MAX_PAISE, MAX_RECORDS, monthStart, shiftDay, shiftMonth, validCategory, validDate } from './finance'
 import type { CategoryBudgets, Kind, Ledger, Transaction } from './finance'
 
-export const STORAGE_KEY = 'sanchay.ledger.v2'
+export const STORAGE_KEY = 'arthya.ledger.v2'
+/** The same format, saved while the app was called Sanchay. Read when nothing is saved under the new key. */
+export const PREVIOUS_KEY = 'sanchay.ledger.v2'
 /** The key used by the first release (MoneyWise). Read once and migrated forward. */
 export const LEGACY_KEY = 'moneywise.ledger.v1'
 export type Session = { mode: 'demo' | 'personal'; demo: Ledger; personal: Ledger }
@@ -120,7 +122,7 @@ export function parseSession(raw: string): Session | null {
 export function loadSession(storage: Pick<Storage, 'getItem'>, today: string): { session: Session; warning: string } {
   const fallback: Session = { mode: 'demo', demo: demoLedger(today), personal: emptyLedger() }
   try {
-    const raw = storage.getItem(STORAGE_KEY)
+    const raw = storage.getItem(STORAGE_KEY) ?? storage.getItem(PREVIOUS_KEY)
     if (raw !== null) {
       const session = parseSession(raw)
       if (session) return { session, warning: '' }
@@ -134,7 +136,7 @@ export function loadSession(storage: Pick<Storage, 'getItem'>, today: string): {
   } catch {
     // A malformed payload or denied browser storage uses the in-memory fallback.
   }
-  return { session: fallback, warning: 'Saved data could not be read, so Sanchay started fresh. Saving a change will replace the unreadable data.' }
+  return { session: fallback, warning: 'Saved data could not be read, so Arthya started fresh. Saving a change will replace the unreadable data.' }
 }
 
 export function saveSession(storage: Pick<Storage, 'setItem'>, session: Session) {
@@ -147,7 +149,9 @@ export function saveSession(storage: Pick<Storage, 'setItem'>, session: Session)
 }
 
 /** A downloadable copy of one ledger. Plain JSON so it can be read, kept anywhere and restored. */
-export const BACKUP_FORMAT = 'sanchay-backup'
+export const BACKUP_FORMAT = 'arthya-backup'
+/** Backups downloaded while the app was called Sanchay have the same content. */
+const PREVIOUS_BACKUP_FORMAT = 'sanchay-backup'
 
 export function backupJson(ledger: Ledger, today: string) {
   return JSON.stringify({ format: BACKUP_FORMAT, version: 1, exported: today, ledger }, null, 2)
@@ -157,7 +161,7 @@ export function backupJson(ledger: Ledger, today: string) {
 export function parseBackup(raw: string): Ledger | null {
   try {
     const saved: unknown = JSON.parse(raw)
-    if (!isObject(saved) || saved.format !== BACKUP_FORMAT) return null
+    if (!isObject(saved) || (saved.format !== BACKUP_FORMAT && saved.format !== PREVIOUS_BACKUP_FORMAT)) return null
     return readLedger(saved.ledger)
   } catch {
     return null

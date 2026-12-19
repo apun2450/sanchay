@@ -1,6 +1,6 @@
-# Sanchay · सञ्चय · IAIB 2026
+# Arthya · अर्थ्य · IAIB 2026
 
-**Sanchay** ("saving, gathering" in Sanskrit) is a pocket-money and savings tracker for school students. It works like the payment apps students already use: your balance up top, a quick way to log money in and out, a savings goal that tells you how much to put aside each day, and a coach that gives tips based on your own numbers.
+**Arthya** (अर्थ्य, from the Sanskrit *artha*: wealth, purpose) is a pocket-money and savings tracker for school students. It works like the payment apps students already use: your balance up top, a quick way to log money in and out, a savings goal that tells you how much to put aside each day, and a coach that gives tips based on your own numbers.
 
 It runs entirely in the browser. There is no login, no backend, no paid API and no secrets. Data stays in `localStorage` on the device.
 
@@ -12,7 +12,7 @@ All screenshots use the built-in fictional demo ("Riya, Class 11"). Every name a
 
 ## The six IAIB requirements
 
-| Requirement | Where it lives in Sanchay |
+| Requirement | Where it lives in Arthya |
 | --- | --- |
 | **1. Log income and expenses** | **New entry** (button, the centre **+** on mobile, or the **N** key) opens a sheet: Expense/Income, a large amount field, category chips, Today/Yesterday or any date, an optional note. **Quick add** chips on Home open the sheet with a category already picked. Amounts accept `₹`, `1,250` and Indian grouping such as `1,00,000`. |
 | **2. Dashboard** | **Home** shows the balance, money in and spent this month, a plain-English summary ("You kept 50% of what came in this month. At this rate you'll spend about ₹3,284…"), the spending pace chart, where money went, and recent entries. |
@@ -25,7 +25,7 @@ Also included: monthly and per-category budgets with a safe-per-day figure, savi
 
 ### Demo mode for judges
 
-Sanchay opens on a fictional three-month ledger for "Riya, Class 11", generated relative to today so it always looks current. A strip under the header says it is a demo.
+Arthya opens on a fictional three-month ledger for "Riya, Class 11", generated relative to today so it always looks current. A strip under the header says it is a demo.
 
 - **Reset demo** restores it at any time.
 - **Switch to my data** opens an empty personal ledger with a three-step start (add income, set a goal, add an expense). The demo and personal ledgers never mix.
@@ -45,9 +45,9 @@ A [two-minute demo script](docs/demo-script.md) walks through all six requiremen
 
 ## Design
 
-Sanchay is meant to feel like an app a student already trusts with money, not a themed website. An earlier version used a "bank passbook" look: cream paper, a serif typeface, monospace capitals and rubber stamps. That combination is now one of the commonest signs of an AI-generated interface, so it was removed. The fix followed a published checklist of AI design tells ([avoid-ai-design](https://github.com/funboy322/avoid-ai-design)), with the author's Aarogya app as the reference for tone.
+Arthya is meant to feel like an app a student already trusts with money, not a themed website. An earlier version used a "bank passbook" look: cream paper, a serif typeface, monospace capitals and rubber stamps. That combination is now one of the commonest signs of an AI-generated interface, so it was removed. The fix followed a published checklist of AI design tells ([avoid-ai-design](https://github.com/funboy322/avoid-ai-design)), with the author's Aarogya app as the reference for tone.
 
-- **One typeface:** **Hind**, from Indian Type Foundry. It covers Latin and Devanagari, so the सञ्चय wordmark matches. Labels are in sentence case. There are no tracked capitals or monospace labels.
+- **One typeface:** **Hind**, from Indian Type Foundry. It covers Latin and Devanagari, so the अर्थ्य wordmark matches. Labels are in sentence case. There are no tracked capitals or monospace labels.
 - **Neutral ground:** a light grey background, white surfaces and plain list rows grouped by day, like a payments app.
 - **Colour only where it means something:** green for money in, savings and the main button; blue for spending in charts (checked against green for colour-blind readers); red only when something is over a budget or limit, always with words. Spending amounts in lists stay in normal ink, the way payment apps show "paid".
 - **No decoration:** no gradients, glass, count-up numbers, paper textures or icon chips.
@@ -57,7 +57,7 @@ Accessibility: every page and dialog passes an automated **axe** WCAG 2.1 AA sca
 
 ## Tools used
 
-**Interface components: [Vyrn UI](https://vyrnui.apun2450.workers.dev)**, an MIT-licensed, source-owned component library by the creator of Sanchay (repository `apun2450/vyrn-ui`). Sanchay vendors Vyrn's real source at commit `23997d4`: Dialog (every sheet and modal), Toast (save and undo messages), Segmented Control (Expense/Income, period and kind filters), Progress (budget bars) and Button. Details, provenance and the sync script are in [docs/VYRN.md](docs/VYRN.md).
+**Interface components: [Vyrn UI](https://vyrnui.apun2450.workers.dev)**, an MIT-licensed, source-owned component library by the creator of Arthya (repository `apun2450/vyrn-ui`). Arthya vendors Vyrn's real source at commit `23997d4`: Dialog (every sheet and modal), Toast (save and undo messages), Segmented Control (Expense/Income, period and kind filters), Progress (budget bars) and Button. Details, provenance and the sync script are in [docs/VYRN.md](docs/VYRN.md).
 
 | Purpose | Tool |
 | --- | --- |
@@ -73,7 +73,7 @@ Accessibility: every page and dialog passes an automated **axe** WCAG 2.1 AA sca
 
 The same credits are shown in the app under **About** (the ⓘ button).
 
-**AI assistance disclosure.** OpenAI Codex helped build the first version (then called MoneyWise). Claude Code (Anthropic) did the audit, the redesign, the coach rules, the Vyrn integration, the tests and this documentation. The shipped app contains **no AI**: no model, no AI library, no network calls. The coach is plain TypeScript rules in `src/finance.ts`.
+**AI assistance disclosure.** OpenAI Codex helped build the first version (then called MoneyWise; it was later called Sanchay). Claude Code (Anthropic) did the audit, the redesign, the coach rules, the Vyrn integration, the tests and this documentation. The shipped app contains **no AI**: no model, no AI library, no network calls. The coach is plain TypeScript rules in `src/finance.ts`.
 
 ## Architecture
 
@@ -81,7 +81,7 @@ The same credits are shown in the app under **About** (the ⓘ button).
 src/
   finance.ts     pure logic: money parsing, validation, totals, filters, running balances,
                  monthly pace, trends, goal progress, milestones, coach rules, CSV
-  storage.ts     versioned localStorage (sanchay.ledger.v2), validation, legacy migration,
+  storage.ts     versioned localStorage (arthya.ledger.v2, reading the older sanchay.ledger.v2), validation, legacy migration,
                  the fictional demo generator
   App.tsx        state, hash routing (#/history, #/plan, #/coach), sheets, toasts, undo,
                  cross-tab sync, demo/personal switch, About & credits
@@ -96,7 +96,7 @@ public/
   manifest.webmanifest, sw.js, icons   install to home screen and offline use
 scripts/
   sync-vyrn.mjs  copies Vyrn components from a checkout at a pinned commit
-  check-css.mjs  build guard: fails if a Tailwind utility collides with a Sanchay class
+  check-css.mjs  build guard: fails if a Tailwind utility collides with a Arthya class
 tests/           Vitest unit tests and Playwright browser tests
 ```
 
@@ -150,11 +150,11 @@ Any static host works: upload `dist/` after `npm run build`.
 - **One device, one browser.** Data is in this browser's `localStorage`. Clearing site data deletes it, and there is no sync or cloud backup. Use **About, Download backup** to save a JSON file, and **Restore from backup** to load it on this or another device. The file is checked before anything is replaced.
 - History shows 200 entries at a time with a "Show more" button; counts, totals, search and CSV export always cover every entry. Tested at 10,000 entries: Home opens in about 0.2 s and a search takes about 0.1 s.
 - Tabs of the same browser sync with each other; if two tabs edit at the same moment, the last save wins.
-- Private browsing or full storage can block saving. Sanchay tells you when it can't save, and if saved data is unreadable it says so and starts fresh rather than crashing.
-- The first visit needs a connection; after that the service worker lets Sanchay open offline. A new version is picked up the next time the app is opened online.
+- Private browsing or full storage can block saving. Arthya tells you when it can't save, and if saved data is unreadable it says so and starts fresh rather than crashing.
+- The first visit needs a connection; after that the service worker lets Arthya open offline. A new version is picked up the next time the app is opened online.
 - Rupees only, one active goal, fixed categories, manual entry (no bank or UPI import).
 - The coach is rule-based. It explains patterns in your entries; it is not financial advice and does not predict the future.
 
 ## Licence and credits
 
-Sanchay's code is the author's. Vendored Vyrn UI files keep their MIT licence in `src/vyrn/LICENSE`. The Hind font is under the SIL Open Font Licence; Lucide icons under ISC; React, Radix, Motion, Tailwind, clsx, tailwind-merge and class-variance-authority under MIT.
+Arthya's code is the author's. Vendored Vyrn UI files keep their MIT licence in `src/vyrn/LICENSE`. The Hind font is under the SIL Open Font Licence; Lucide icons under ISC; React, Radix, Motion, Tailwind, clsx, tailwind-merge and class-variance-authority under MIT.

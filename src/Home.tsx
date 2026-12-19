@@ -26,7 +26,7 @@ const ceilRupee = (paise: number) => Math.ceil(paise / 100) * 100
 export function GoalPanel({ goal, balance, today, onEdit, detailed = false }: { goal: Goal | null; balance: number; today: string; onEdit: () => void; detailed?: boolean }) {
   if (!goal) return <section className="card goal goal-empty" aria-labelledby="goal-heading">
     <h2 id="goal-heading">Savings goal</h2>
-    <p>Pick something you want, its price and a date. Sanchay works out how much to put aside each day.</p>
+    <p>Pick something you want, its price and a date. Arthya works out how much to put aside each day.</p>
     <button type="button" className="btn on-green" onClick={onEdit}>Set a savings goal</button>
   </section>
   const progress = goalProgress(goal, balance, today)
@@ -137,7 +137,7 @@ export function Home({ ledger, today, demo, onAdd, onOpen, onGoal, navigate }: {
     <div className="col-main">
       <section className="card welcome">
         <h1>Start your ledger</h1>
-        <p>Log your pocket money and what you spend. Sanchay keeps it on this device and turns it into a plan.</p>
+        <p>Log your pocket money and what you spend. Arthya keeps it on this device and turns it into a plan.</p>
         <ol className="steps">
           <li><span className="step-no">1</span><div><strong>Add the money you have now</strong><p>Pocket money, gifts or earnings.</p></div><button type="button" className="btn primary" onClick={() => onAdd({ kind: 'income', category: 'Pocket money' })}><Plus size={16} aria-hidden="true" />Add income</button></li>
           <li><span className="step-no">2</span><div><strong>Set a savings goal</strong><p>A bicycle, a course or a trip, with a price and a date.</p></div><button type="button" className="btn" onClick={onGoal}>Set goal</button></li>

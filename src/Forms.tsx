@@ -105,7 +105,7 @@ export function GoalForm({ goal, today, onSave, onRemove }: { goal: Goal | null;
   return <form onSubmit={submit} noValidate className="sheet-form">
     <DialogHeader>
       <DialogTitle className="sheet-title">{goal ? 'Edit savings goal' : 'Set a savings goal'}</DialogTitle>
-      <DialogDescription>Progress counts your whole balance. Sanchay works out how much to put aside each day.</DialogDescription>
+      <DialogDescription>Progress counts your whole balance. Arthya works out how much to put aside each day.</DialogDescription>
     </DialogHeader>
     <DialogBody className="form-body">
       <label className="field"><span className="field-label">Goal name</span>

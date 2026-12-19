@@ -1,11 +1,11 @@
-/* Sanchay <-> Vyrn glue. Hand-written for Sanchay (not generated).
+/* Arthya <-> Vyrn glue. Hand-written for Arthya (not generated).
 
    Vyrn components read shadcn-style semantic tokens (--background, --primary, ...) plus Vyrn's
    own extension tokens (--signal, --success, elevation shadows, motion). As in Aarogya, those
    tokens are mapped onto the app's own palette instead of installing Vyrn's Ember theme, so the
-   components look like Sanchay: neutral ground, white surfaces, green for the main action. */
+   components look like Arthya: neutral ground, white surfaces, green for the main action. */
 
-@layer sanchay {
+@layer arthya {
   :root {
     --background: var(--bg);
     --foreground: var(--ink);
@@ -26,7 +26,7 @@
     --border: var(--line-2);
     --input: var(--line-2);
     --ring: var(--focus);
-    /* Vyrn's live/attention tone. In Sanchay that is growth: the savings green. */
+    /* Vyrn's live/attention tone. In Arthya that is growth: the savings green. */
     --signal: var(--green);
     --signal-foreground: #fff;
     --success: var(--green);
@@ -47,7 +47,7 @@
     --duration-slow: 320ms;
   }
 
-  /* No Tailwind preflight (Sanchay styles its own elements). Vyrn components assume a few
+  /* No Tailwind preflight (Arthya styles its own elements). Vyrn components assume a few
      preflight resets; apply them only to Vyrn-rendered elements, at zero specificity. */
   :where([data-slot]),
   :where([data-slot])::before,
@@ -69,7 +69,7 @@
   }
 }
 
-/* shadcn token -> utility mapping. Radii match Sanchay's rounded surfaces. */
+/* shadcn token -> utility mapping. Radii match Arthya's rounded surfaces. */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

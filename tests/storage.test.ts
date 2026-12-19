@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { backupJson, demoLedger, emptyLedger, LEGACY_KEY, loadSession, parseBackup, saveSession, STORAGE_KEY } from '../src/storage'
+import { backupJson, demoLedger, emptyLedger, LEGACY_KEY, loadSession, parseBackup, PREVIOUS_KEY, saveSession, STORAGE_KEY } from '../src/storage'
 import { totals } from '../src/finance'
 
 const today = '2026-06-14'
@@ -87,4 +87,14 @@ it('round-trips a backup file and rejects anything that is not a valid backup', 
 it('renames the old Allowance category to Pocket money when loading saved data', () => {
   const ledger = { ...emptyLedger(), records: [{ id: 'x', kind: 'income' as const, date: today, category: 'Allowance', paise: 5000, note: '' }] }
   expect(parseBackup(JSON.stringify({ format: 'sanchay-backup', version: 1, ledger }))?.records[0].category).toBe('Pocket money')
+})
+
+it('keeps data and backups saved while the app was called Sanchay', () => {
+  const old = storage()
+  const { session } = loadSession(storage(), today)
+  session.mode = 'personal'
+  session.personal = { ...emptyLedger(), budget: 5000 }
+  old.setItem(PREVIOUS_KEY, JSON.stringify(session))
+  expect(loadSession(old, today).session).toEqual(session)
+  expect(JSON.parse(backupJson(emptyLedger(), today)).format).toBe('arthya-backup')
 })
