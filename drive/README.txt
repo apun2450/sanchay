@@ -13,9 +13,15 @@ for something you want, and gives you simple tips.
 "Sanchay" (सञ्चय) means "saving up" in Sanskrit.
 
 
+LINKS
+
+Use the app:   https://sanchay-cyan.vercel.app
+See the code:  https://github.com/apun2450/sanchay
+
+
 HOW TO OPEN IT
 
-Open this link on a phone or a computer:
+Open the app link on a phone or a computer:
 https://sanchay-cyan.vercel.app
 
 - No sign-up and no password.
@@ -108,5 +114,9 @@ All names and amounts in the example are made up.
 
 SOURCE CODE
 
+All of Sanchay's code is public on GitHub:
 https://github.com/apun2450/sanchay
-The full technical README is in that repository.
+
+Anyone can read it. The full technical README, with
+screenshots, how it is built and how to run the tests,
+is on that page.
