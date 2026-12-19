@@ -55,11 +55,10 @@ export function TransactionList({ records, balances, today, onOpen }: {
         {day.items.map(record => {
           const title = record.note || record.category
           return <li key={record.id}>
-            <button type="button" className={'tx ' + record.kind} onClick={() => onOpen(record)}
-              aria-label={`Edit ${title}, ${record.kind === 'income' ? 'income' : 'expense'} ${money(record.paise)} on ${displayDate(record.date, true)}`}>
+            <button type="button" className={'tx ' + record.kind} onClick={() => onOpen(record)}>
               <span className="tx-icon"><CategoryIcon category={record.category} size={19} /></span>
-              <span className="tx-what"><strong>{title}</strong><span>{record.note ? record.category : record.kind === 'income' ? 'Income' : 'Expense'}</span></span>
-              <span className="tx-amt"><span className="tx-sum">{signed(record)}</span><span className="tx-bal">Balance {money(balances.get(record.id) ?? 0)}</span></span>
+              <span className="tx-what"><strong><span className="sr-only">Edit </span>{title}</strong><span>{record.note ? record.category : record.kind === 'income' ? 'Income' : 'Expense'}</span></span>
+              <span className="tx-amt"><span className="tx-sum">{signed(record)}</span><span className="tx-bal"><span className="sr-only">, </span>Balance {money(balances.get(record.id) ?? 0)}</span></span>
             </button>
           </li>
         })}

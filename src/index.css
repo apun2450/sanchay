@@ -16,3 +16,7 @@
 
 /* Vyrn's dialog draws a signal-coloured hairline; Sanchay keeps dialogs quiet. */
 [data-slot="dialog-light"] { display: none; }
+
+/* Vyrn's DialogTitle sets its own size as a utility, which outranks the sanchay layer.
+   Unlayered, this restores Sanchay's dialog title size. */
+[data-slot="dialog-title"].sheet-title { font-size: 1.3rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }

@@ -134,7 +134,7 @@ export function App() {
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="topbar">
       <div className="topbar-inner">
-        <button type="button" className="wordmark" onClick={() => navigate('home')} aria-label="Sanchay home">
+        <button type="button" className="wordmark" onClick={() => navigate('home')}>
           <img src="/sanchay.svg" width="32" height="32" alt="" />
           <span className="wordmark-text">Sanchay</span>
           <span className="wordmark-hi" lang="hi" aria-hidden="true">सञ्चय</span>
@@ -183,7 +183,7 @@ export function App() {
         {modal.kind === 'goal' && <GoalForm goal={ledger.goal} today={today} onSave={goal} onRemove={() => goal(null)} />}
         {modal.kind === 'budget' && <BudgetForm budget={ledger.budget} categoryBudgets={ledger.categoryBudgets} onSave={budgets} />}
         {modal.kind === 'reset' && <>
-          <DialogHeader><DialogTitle className="dialog-title">Reset the fictional demo?</DialogTitle>
+          <DialogHeader><DialogTitle className="sheet-title">Reset the fictional demo?</DialogTitle>
             <DialogDescription>This restores Riya's sample entries, goal and budgets. Your own data is not affected.</DialogDescription></DialogHeader>
           <DialogFooter className="form-footer">
             <Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button>
@@ -200,7 +200,7 @@ export function App() {
 function About() {
   return <>
     <DialogHeader>
-      <DialogTitle className="dialog-title">About Sanchay</DialogTitle>
+      <DialogTitle className="sheet-title">About Sanchay</DialogTitle>
       <DialogDescription>Sanchay (सञ्चय, "saving up") is a pocket-money and savings tracker for students, built for IAIB 2026.</DialogDescription>
     </DialogHeader>
     <DialogBody className="about">

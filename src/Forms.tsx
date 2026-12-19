@@ -43,7 +43,7 @@ export function TransactionForm({ record, preset, today, onSave, onDelete }: {
 
   return <form onSubmit={submit} noValidate className="sheet-form">
     <DialogHeader>
-      <DialogTitle className="dialog-title">{record ? 'Edit entry' : 'New entry'}</DialogTitle>
+      <DialogTitle className="sheet-title">{record ? 'Edit entry' : 'New entry'}</DialogTitle>
       <DialogDescription className="sr-only">Amount, category and date are required. The note is optional.</DialogDescription>
     </DialogHeader>
     <DialogBody className="form-body">
@@ -104,7 +104,7 @@ export function GoalForm({ goal, today, onSave, onRemove }: { goal: Goal | null;
   }
   return <form onSubmit={submit} noValidate className="sheet-form">
     <DialogHeader>
-      <DialogTitle className="dialog-title">{goal ? 'Edit savings goal' : 'Set a savings goal'}</DialogTitle>
+      <DialogTitle className="sheet-title">{goal ? 'Edit savings goal' : 'Set a savings goal'}</DialogTitle>
       <DialogDescription>Progress counts your whole balance. Sanchay works out how much to put aside each day.</DialogDescription>
     </DialogHeader>
     <DialogBody className="form-body">
@@ -155,7 +155,7 @@ export function BudgetForm({ budget, categoryBudgets, onSave }: {
   }
   return <form onSubmit={submit} noValidate className="sheet-form">
     <DialogHeader>
-      <DialogTitle className="dialog-title">Monthly budgets</DialogTitle>
+      <DialogTitle className="sheet-title">Monthly budgets</DialogTitle>
       <DialogDescription>Limits reset on the 1st of every month. Leave a field blank for no limit.</DialogDescription>
     </DialogHeader>
     <DialogBody className="form-body">

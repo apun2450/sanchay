@@ -16,7 +16,13 @@ if (start < 0) {
   console.error("check-css: no utilities layer found");
   process.exit(1);
 }
-const util = new Set([...css.slice(start).matchAll(/\.((?:\\.|[\w-])+)/g)].map((m) => m[1].replace(/\\/g, "")));
+// Only the utilities block itself: match braces to find where the layer ends.
+let depth = 0, end = start;
+for (let i = css.indexOf("{", start); i < css.length; i++) {
+  if (css[i] === "{") depth++;
+  else if (css[i] === "}" && --depth === 0) { end = i; break; }
+}
+const util = new Set([...css.slice(start, end).matchAll(/\.((?:\\.|[\w-])+)/g)].map((m) => m[1].replace(/\\/g, "")));
 const clash = [...util].filter((s) => own.has(s) && !ALLOWED.has(s));
 if (clash.length) {
   console.error(`check-css: Tailwind utilities collide with Sanchay classes: ${clash.join(", ")}`);
