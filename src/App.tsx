@@ -213,7 +213,7 @@ function About() {
         <li><strong>Motion</strong>: animation for Vyrn components (MIT)</li>
         <li><strong>Tailwind CSS</strong>, <strong>clsx</strong>, <strong>tailwind-merge</strong>, <strong>class-variance-authority</strong>: styling of Vyrn components (MIT)</li>
         <li><strong>Lucide</strong>: icons (ISC)</li>
-        <li><strong>Fraunces</strong> by Undercase Type and <strong>Manrope</strong> by Mikhail Sharanda, self-hosted through Fontsource (SIL Open Font Licence)</li>
+        <li><strong>Newsreader</strong> by Production Type, <strong>Instrument Sans</strong> by Instrument and <strong>IBM Plex Mono</strong> by IBM, self-hosted through Fontsource (SIL Open Font Licence)</li>
         <li><strong>Vite</strong>, <strong>TypeScript</strong>, <strong>Vitest</strong> and <strong>Playwright</strong>: build and tests</li>
         <li>Built with help from <strong>OpenAI Codex</strong> (first version) and <strong>Claude Code</strong> by Anthropic (redesign). No AI runs inside the app.</li>
       </ul>

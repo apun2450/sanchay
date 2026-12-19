@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { demoLedger, loadSession, saveSession, STORAGE_KEY } from '../src/storage'
+import { demoLedger, emptyLedger, LEGACY_KEY, loadSession, saveSession, STORAGE_KEY } from '../src/storage'
+import { totals } from '../src/finance'
 
 const today = '2026-06-14'
 function storage() {
@@ -37,10 +38,36 @@ it('reports denied reads and failed writes', () => {
   expect(saveSession(blocked, session)).toBe(false)
 })
 
-it('builds a reproducible fictional dataset dated within the current month', () => {
-  for (const day of ['2026-04-01', today]) {
+it('builds a reproducible, valid fictional dataset that never runs into the future', () => {
+  for (const day of ['2026-03-01', '2026-03-31', '2024-02-29', today, '2027-01-01']) {
     const ledger = demoLedger(day)
     expect(ledger).toEqual(demoLedger(day))
-    expect(ledger.records.every(record => record.date.startsWith(day.slice(0, 7)) && record.date <= day)).toBe(true)
+    expect(ledger.records.every(record => record.date <= day)).toBe(true)
+    expect(new Set(ledger.records.map(r => r.id)).size).toBe(ledger.records.length)
+    // This month's allowance is always present, so "this month" has income even on the 1st.
+    expect(ledger.records.some(r => r.kind === 'income' && r.date === day.slice(0, 8) + '01')).toBe(true)
+    // The demo must load back through validation.
+    const store = storage()
+    saveSession(store, { mode: 'demo', demo: ledger, personal: emptyLedger() })
+    expect(loadSession(store, day)).toEqual({ session: { mode: 'demo', demo: ledger, personal: emptyLedger() }, warning: '' })
+    expect(totals(ledger.records).balance).toBeGreaterThan(0)
+    expect(totals(ledger.records).balance).toBeLessThan(ledger.goal!.target)
   }
+})
+
+it('migrates data saved by the first release and keeps the personal ledger', () => {
+  const store = storage()
+  const old = { mode: 'personal', demo: { records: [], goal: null, budget: null }, personal: { records: [{ id: 'x', kind: 'income', date: '2026-01-02', category: 'Gifts', paise: 500, note: 'Old' }], goal: null, budget: 1000 } }
+  store.setItem(LEGACY_KEY, JSON.stringify(old))
+  const { session, warning } = loadSession(store, today)
+  expect(warning).toBe('')
+  expect(session.mode).toBe('personal')
+  expect(session.personal).toEqual({ records: old.personal.records, goal: null, budget: 1000, categoryBudgets: {} })
+  expect(session.demo).toEqual(demoLedger(today))
+})
+
+it('rejects unknown categories in category limits', () => {
+  const store = storage()
+  saveSession(store, { mode: 'personal', demo: emptyLedger(), personal: { ...emptyLedger(), categoryBudgets: { Allowance: 100 } } })
+  expect(loadSession(store, today).warning).toBeTruthy()
 })

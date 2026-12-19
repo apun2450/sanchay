@@ -103,11 +103,11 @@ export function PaceChart({ records, today, budget }: { records: Transaction[]; 
       {pace.elapsed < pace.length && <span><i className="key-dots" /> Projection {approx(pace.projected)}</span>}
       {budget !== null && <span><i className="key-dash" /> Budget pace to {money(budget)}</span>}
     </div>
-    <table className="sr-only">
+    <div className="sr-only"><table>
       <caption>Spending by day this month</caption>
       <thead><tr><th>Day</th><th>Spent that day</th><th>Total so far</th></tr></thead>
       <tbody>{pace.points.filter(p => p.spent).map(p => <tr key={p.day}><td>{p.day}</td><td>{money(p.spent)}</td><td>{money(p.total)}</td></tr>)}</tbody>
-    </table>
+    </table></div>
   </figure>
 }
 
@@ -180,10 +180,10 @@ export function TrendChart({ records, today, months: count = 6 }: { records: Tra
         <span className={active.saved >= 0 ? 'tip-good' : 'tip-bad'}>{active.saved >= 0 ? 'Saved ' + money(active.saved) : 'Overspent ' + money(-active.saved)}</span>
       </div>}
     </div>
-    <table className="sr-only">
+    <div className="sr-only"><table>
       <caption>Income and spending by month</caption>
       <thead><tr><th>Month</th><th>Income</th><th>Spending</th><th>Saved</th></tr></thead>
       <tbody>{months.map(m => <tr key={m.month}><td>{monthLabel(m.month, true)}</td><td>{money(m.income)}</td><td>{money(m.expenses)}</td><td>{money(m.saved)}</td></tr>)}</tbody>
-    </table>
+    </table></div>
   </figure>
 }
