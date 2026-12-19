@@ -105,7 +105,7 @@ function Summary({ ledger, today }: { ledger: Ledger; today: string }) {
   let budget: ReactNode = null
   if (ledger.budget !== null) {
     if (pace.spent > ledger.budget) budget = <> You are <Out over>{money(pace.spent - ledger.budget)}</Out> over your {money(ledger.budget)} budget.</>
-    else if (pace.elapsed >= 3 && pace.projected > ledger.budget) budget = <> At this rate you’ll spend about {approx(pace.projected)} by {end}, which is <Out over>{approx(pace.projected - ledger.budget)} over budget</Out>.</>
+    else if (pace.elapsed >= 3 && pace.projected > ledger.budget) budget = <> At this rate you’ll spend about {approx(pace.projected)} by {end}, which is <strong>{approx(pace.projected - ledger.budget)} more than your budget</strong>.</>
     else if (pace.elapsed >= 3) budget = <> At this rate you’ll finish about <In>{approx(ledger.budget - pace.projected)}</In> under your {money(ledger.budget)} budget.</>
   }
   return <p className="lead-copy">

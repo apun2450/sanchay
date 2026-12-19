@@ -255,6 +255,8 @@ main { max-width: 1160px; margin: 0 auto; padding: 20px 24px 40px; }
 .form-error { padding: 10px 14px; border-radius: 10px; background: var(--red-soft); color: #8a2119; font-size: .94rem; font-weight: 500; }
 
 /* ---------- Plan ---------- */
+/* Budget bars show spending, so they use the spending blue from the charts; amber and red still mark near and over. */
+.budget-card { --success: var(--blue); }
 .budget-figure { font-size: 1rem; color: var(--ink-2); }
 .budget-figure strong { font-size: 1.5rem; font-weight: 700; color: var(--ink); }
 .budget [data-slot="progress"] { margin-top: 10px; }
@@ -426,12 +428,10 @@ main { max-width: 1160px; margin: 0 auto; padding: 20px 24px 40px; }
   .quick-row { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 1px 16px 4px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
   .quick-row::-webkit-scrollbar { display: none; }
   .quick { flex-shrink: 0; scroll-snap-align: start; }
-  .filter-row > div:first-child { flex: 1 1 100%; }
-  .field-select { flex: 1 1 100%; }
-  .field-select select { width: 100%; }
-  .field-date { flex: 1 1 140px; }
-  .field-date > span { flex: 0 0 2.6em; }
-  .field-date input { flex: 1; min-width: 0; }
+  .field-select { flex: 1 1 130px; }
+  .field-select select { width: 100%; padding-right: 6px; }
+  .field-date { flex: 1 1 130px; flex-direction: column; align-items: stretch; gap: 4px; font-size: .84rem; }
+  .field-date input { width: 100%; min-width: 0; }
   .tx-bal { display: none; }
   .rules > div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .steps li { grid-template-columns: 32px minmax(0, 1fr); }
@@ -444,7 +444,7 @@ main { max-width: 1160px; margin: 0 auto; padding: 20px 24px 40px; }
     height: calc(var(--tabbar-h) + env(safe-area-inset-bottom)); padding: 0 6px env(safe-area-inset-bottom);
     background: var(--surface); border-top: 1px solid var(--line);
   }
-  .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; border: 0; background: none; font-size: .74rem; font-weight: 500; color: var(--ink-3); }
+  .tabbar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; border: 0; background: none; font-size: .8rem; font-weight: 500; color: var(--ink-3); }
   .tabbar button svg { width: 52px; height: 28px; padding: 3px 14px; border-radius: 999px; }
   .tabbar button[aria-current] { color: var(--ink); font-weight: 600; }
   .tabbar button[aria-current] svg { background: var(--surface-3); }

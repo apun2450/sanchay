@@ -44,8 +44,8 @@ export function History({ ledger, today, filters, setFilters, onOpen }: {
       <button type="button" className="btn" onClick={exportCsv} disabled={!matches.length}><Download size={15} aria-hidden="true" />Export CSV</button>
     </header>
     <section className="filters" aria-label="Search and filters">
-      <label className="search"><Search size={17} aria-hidden="true" /><span className="sr-only">Search</span>
-        <input type="search" placeholder="Search notes, categories, amounts, dates" value={filters.query} onChange={event => update('query', event.target.value)} />
+      <label className="search"><Search size={17} aria-hidden="true" /><span className="sr-only">Search notes, categories, amounts and dates</span>
+        <input type="search" placeholder="Search entries" value={filters.query} onChange={event => update('query', event.target.value)} />
       </label>
       <div className="filter-row">
         <SegmentedControl label="Entry type" size="sm" items={kindItems} value={filters.kind ?? ''} onValueChange={value => setFilters({ ...filters, kind: value as Filters['kind'], category: '' })} />
@@ -89,7 +89,7 @@ export function Plan({ ledger, today, onGoal, onBudget }: { ledger: Ledger; toda
     <div className="two-col">
       <GoalPanel goal={ledger.goal} balance={balance} today={today} onEdit={onGoal} detailed />
       <div className="stack">
-        <section className="card" aria-labelledby="budget-heading">
+        <section className="card budget-card" aria-labelledby="budget-heading">
           <header className="card-head">
             <div><h2 id="budget-heading">Monthly budget</h2><p>{monthLabel(today.slice(0, 7), true)}. Resets on the 1st.</p></div>
             <button type="button" className="btn small" onClick={onBudget} aria-label={hasBudgets ? 'Edit monthly budgets' : 'Set monthly budgets'}><Pencil size={14} aria-hidden="true" />{hasBudgets ? 'Edit' : 'Set'}</button>
