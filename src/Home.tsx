@@ -60,7 +60,7 @@ export function GoalPanel({ goal, balance, today, onEdit, detailed = false }: { 
           <p className="daily"><span className="daily-figure">{money(daily!)}</span><span className="daily-unit">a day</span></p>
           <p className="daily-copy">{progress.days === 0
             ? <>is still needed <strong>today</strong>, the target date.</>
-            : <>for {progress.days} {progress.days === 1 ? 'day' : 'days'} gets you there by <strong>{displayDate(goal.date, true)}</strong>. About {money(Math.min(ceilRupee(progress.remaining), daily! * 7))} a week.</>}</p>
+            : <>for {progress.days} {progress.days === 1 ? 'day' : 'days'} gets you there by <strong className="nowrap">{displayDate(goal.date, true)}</strong>. About <span className="nowrap">{money(Math.min(ceilRupee(progress.remaining), daily! * 7))} a week</span>.</>}</p>
         </>}
     </div>
 

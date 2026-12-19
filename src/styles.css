@@ -408,7 +408,7 @@ tr.income .pb-sum { color: var(--forest-2); }
   .home { gap: 30px; }
   .lead { padding-bottom: 22px; }
   .lead-balance { gap: 2px 14px; }
-  .quick-row { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .quick-row { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
   .quick-row::-webkit-scrollbar { display: none; }
   .quick { flex-shrink: 0; scroll-snap-align: start; }
   .bond { padding: 20px 18px 18px; }
@@ -453,3 +453,4 @@ tr.income .pb-sum { color: var(--forest-2); }
   body { background: #fff; }
   .mast, .tabbar, .ledger-strip, .footer, .quicklog, .filters { display: none !important; }
 }
+.nowrap { white-space: nowrap; }
