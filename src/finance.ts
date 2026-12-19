@@ -243,7 +243,7 @@ export function coachInsights(ledger: Ledger, today: string): Insight[] {
   if (!past.length) {
     return [{ id: 'start', tone: 'info', priority: 1, title: 'Log your first week', body: 'Record every rupee in and out for seven days. Your coach needs a few entries before it can spot patterns.' }]
   }
-  if (balance < 0) out.push({ id: 'negative', tone: 'alert', priority: 100, title: 'You’re spending money you haven’t logged', body: `Your balance is ${money(balance)}. Add any missing income, or pause non-essential spending until it is back above zero.` })
+  if (balance < 0) out.push({ id: 'negative', tone: 'alert', priority: 100, title: 'Your balance is below zero', body: `It is ${money(balance)}, so some money you spent was never logged as coming in. Add any missing income, or pause non-essential spending until the balance is back above zero.` })
 
   if (ledger.budget !== null && pace.elapsed >= 3) {
     const over = pace.projected - ledger.budget
