@@ -1,0 +1,18 @@
+/* Stylesheet entry. Cascade order (lowest first):
+   theme      Tailwind's default design tokens (only those that are used are emitted)
+   sanchay    Sanchay's own design system (src/styles.css) and the Vyrn token mapping
+   utilities  Tailwind utilities, used only by the vendored Vyrn components in src/vyrn.
+   No Tailwind preflight, and only src/vyrn is scanned, so Sanchay's own CSS is never restyled.
+   scripts/check-css.mjs fails the build if a utility name collides with a Sanchay class. */
+@layer theme, sanchay, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./vyrn";
+
+@import "./styles.css" layer(sanchay);
+@import "./vyrn/tokens.css";
+@import "./vyrn/theme.css";
+
+/* Vyrn's dialog draws a signal-coloured hairline; Sanchay keeps dialogs quiet. */
+[data-slot="dialog-light"] { display: none; }

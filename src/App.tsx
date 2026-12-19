@@ -1,36 +1,30 @@
-import { useEffect, useState } from 'react'
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, CalendarDays, FlaskConical, Goal as GoalIcon, LayoutGrid, List, LockKeyhole, Pencil, Plus, RotateCcw, Search } from 'lucide-react'
-import { categories, dateKey, displayDate, filtered, MAX_RECORDS, money, periodRecords, shiftDay, totals, validDate } from './finance'
-import type { Filters, Ledger, Transaction } from './finance'
-import { demoLedger, loadSession, saveSession } from './storage'
+import { useCallback, useEffect, useState } from 'react'
+import { FlaskConical, History as HistoryIcon, House, Info, Plus, RotateCcw, Sparkles, Target, UserRound } from 'lucide-react'
+import { dateKey, displayDate, MAX_RECORDS, money } from './finance'
+import type { CategoryBudgets, Filters, Goal, Kind, Ledger, Transaction } from './finance'
+import { demoLedger, loadSession, parseSession, saveSession, STORAGE_KEY } from './storage'
 import type { Session } from './storage'
-import { GoalCard, Planning, SpendingChart, Summary } from './Dashboard'
-import { BudgetForm, GoalForm, Modal, TransactionForm } from './Forms'
+import { Home } from './Home'
+import { blankFilters, Coach, History, Plan } from './Pages'
+import { BudgetForm, GoalForm, TransactionForm } from './Forms'
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './vyrn/ui/dialog'
+import { Button } from './vyrn/ui/button'
+import { toast, Toaster } from './vyrn/ui/toast'
 
-const navigation = [
-  { name: 'Overview', icon: LayoutGrid },
-  { name: 'Transactions', icon: List },
-  { name: 'Goals & budget', icon: GoalIcon },
+const pages = [
+  { id: 'home', name: 'Home', icon: House },
+  { id: 'history', name: 'History', icon: HistoryIcon },
+  { id: 'plan', name: 'Plan', icon: Target },
+  { id: 'coach', name: 'Coach', icon: Sparkles },
 ] as const
-type Page = typeof navigation[number]['name']
-type Period = 'month' | 'week' | 'all'
-type Popup = { kind: 'transaction'; record?: Transaction } | { kind: 'delete'; record: Transaction } | { kind: 'goal' | 'budget' | 'reset' }
-const blankFilters: Filters = { category: '', from: '', to: '', query: '' }
+type Page = typeof pages[number]['id']
+type Popup =
+  | { kind: 'transaction'; record?: Transaction; preset?: { kind: Kind; category?: string } }
+  | { kind: 'goal' | 'budget' | 'reset' | 'about' }
 
-function LedgerList({ records, onEdit }: { records: Transaction[]; onEdit: (record: Transaction) => void }) {
-  if (!records.length) return <div className="empty-list"><List size={24} /><p>No transactions to show.</p></div>
-  return <ul className="ledger-list">
-    {records.map(record => {
-      const Direction = record.kind === 'income' ? ArrowDownLeft : ArrowUpRight
-      return <li key={record.id}>
-        <div className={'transaction-icon ' + record.kind}><Direction size={18} /></div>
-        <div className="transaction-name"><strong>{record.note || record.category}</strong><span>{record.note ? record.category : record.kind === 'income' ? 'Income' : 'Expense'}</span></div>
-        <time dateTime={record.date}>{displayDate(record.date, true)}</time>
-        <strong className={'transaction-amount ' + record.kind}>{record.kind === 'income' ? '+' : '−'}{money(record.paise)}</strong>
-        <button className="icon-button" aria-label={'Edit ' + (record.note || record.category)} onClick={() => onEdit(record)}><Pencil size={16} /></button>
-      </li>
-    })}
-  </ul>
+const pageFromHash = (): Page => {
+  const id = window.location.hash.replace(/^#\/?/, '')
+  return pages.some(page => page.id === id) ? id as Page : 'home'
 }
 
 export function App() {
@@ -38,172 +32,195 @@ export function App() {
   const [initial] = useState(() => loadSession({ getItem: key => window.localStorage.getItem(key) }, today))
   const [session, setSession] = useState(initial.session)
   const [warning, setWarning] = useState(initial.warning)
-  const [page, setPage] = useState<Page>('Overview')
-  const [period, setPeriod] = useState<Period>('month')
+  const [page, setPage] = useState<Page>(pageFromHash)
   const [filters, setFilters] = useState<Filters>(blankFilters)
   const [modal, setModal] = useState<Popup | null>(null)
-  const [status, setStatus] = useState('')
   const demo = session.mode === 'demo'
   const ledger = session[session.mode]
-  const monthRecords = periodRecords(ledger.records, today, 'month')
-  const scope = period === 'month' ? monthRecords : periodRecords(ledger.records, today, period)
-  const { balance } = totals(ledger.records)
 
   useEffect(() => {
-    const update = () => setToday(dateKey())
-    const clock = window.setInterval(update, 30_000)
-    window.addEventListener('focus', update)
-    return () => { window.clearInterval(clock); window.removeEventListener('focus', update) }
+    const tick = () => setToday(dateKey())
+    const clock = window.setInterval(tick, 30_000)
+    const onHash = () => setPage(pageFromHash())
+    // Another tab saved: adopt its data so two tabs never overwrite each other with stale copies.
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== STORAGE_KEY || event.newValue === null) return
+      try {
+        const next = parseSession(event.newValue)
+        if (next) setSession(next)
+      } catch { /* ignore a malformed write from elsewhere */ }
+    }
+    window.addEventListener('focus', tick)
+    window.addEventListener('hashchange', onHash)
+    window.addEventListener('storage', onStorage)
+    return () => {
+      window.clearInterval(clock)
+      window.removeEventListener('focus', tick)
+      window.removeEventListener('hashchange', onHash)
+      window.removeEventListener('storage', onStorage)
+    }
   }, [])
 
-  function commit(next: Session, message: string) {
+  const openAdd = useCallback((preset?: { kind: Kind; category?: string }) => setModal({ kind: 'transaction', preset }), [])
+
+  useEffect(() => {
+    // "N" opens a new entry from anywhere, unless the user is typing.
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement
+      if (event.key.toLowerCase() !== 'n' || event.metaKey || event.ctrlKey || event.altKey || modal) return
+      if (target.closest('input, textarea, select, [contenteditable]')) return
+      event.preventDefault()
+      openAdd()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [modal, openAdd])
+
+  function persist(next: Session) {
     setSession(next)
-    setWarning(saveSession({ setItem: (key, value) => window.localStorage.setItem(key, value) }, next) ? '' : 'Browser storage is unavailable. Changes may be lost when you close this page.')
-    setStatus(message)
+    const ok = saveSession({ setItem: (key, value) => window.localStorage.setItem(key, value) }, next)
+    setWarning(ok ? '' : 'This browser is not letting Sanchay save. Your changes will be lost when you close the page.')
   }
 
-  function commitLedger(next: Ledger, message: string) {
-    commit({ ...session, [session.mode]: next }, message)
-    setModal(null)
+  function updateLedger(next: Ledger) {
+    persist({ ...session, [session.mode]: next })
   }
 
   function navigate(next: Page) {
+    if (next !== page) window.history.pushState(null, '', next === 'home' ? '#/' : '#/' + next)
     setPage(next)
-    window.scrollTo(0, 0)
+    window.scrollTo({ top: 0 })
   }
-
-  function toggleDemo() {
-    setFilters(blankFilters)
-    commit({ ...session, mode: demo ? 'personal' : 'demo' }, demo ? 'Personal workspace opened.' : 'Fictional demo workspace opened.')
-    navigate('Overview')
-  }
-
-  function edit(record: Transaction) { setModal({ kind: 'transaction', record }) }
 
   function saveRecord(record: Transaction) {
-    const existing = ledger.records.some(item => item.id === record.id)
+    const existing = ledger.records.find(item => item.id === record.id)
     if (!existing && ledger.records.length >= MAX_RECORDS) {
-      setStatus('This workspace has reached its transaction limit.')
-      setModal(null)
-      return
+      toast.error('This ledger is full', { description: 'Export and delete older entries to add more.' })
+      return setModal(null)
     }
     const records = existing ? ledger.records.map(item => item.id === record.id ? record : item) : [record, ...ledger.records]
-    commitLedger({ ...ledger, records }, existing ? 'Transaction updated.' : 'Transaction added.')
+    updateLedger({ ...ledger, records })
+    setModal(null)
+    const label = `${record.kind === 'income' ? '+' : '−'}${money(record.paise)} · ${record.note || record.category}`
+    toast.success(existing ? 'Entry updated' : record.kind === 'income' ? 'Income added' : 'Expense added', { description: label })
   }
 
-  function updateFilter<K extends keyof Filters>(key: K, value: Filters[K]) { setFilters(current => ({ ...current, [key]: value })) }
-  const dateError = (filters.from && !validDate(filters.from)) || (filters.to && !validDate(filters.to)) ||
-    (filters.from && filters.to && filters.from > filters.to)
-  const recent = filtered(ledger.records, blankFilters).slice(0, 5)
-  const matches = dateError ? [] : filtered(ledger.records, filters)
-  const title = page === 'Overview' ? 'Money overview' : page
-  const subtitles = {
-    Overview: 'Track your pocket money and savings.',
-    Transactions: 'Find, add and manage your records.',
-    'Goals & budget': 'Track your savings target and monthly spending limit.',
+  function deleteRecord(record: Transaction) {
+    const mode = session.mode
+    updateLedger({ ...ledger, records: ledger.records.filter(item => item.id !== record.id) })
+    setModal(null)
+    toast('Entry deleted', {
+      description: `${money(record.paise)} · ${record.note || record.category}`,
+      duration: 7000,
+      action: { label: 'Undo', onClick: () => setSession(current => {
+        const restored = { ...current, [mode]: { ...current[mode], records: current[mode].records.some(item => item.id === record.id) ? current[mode].records : [record, ...current[mode].records] } }
+        saveSession({ setItem: (key, value) => window.localStorage.setItem(key, value) }, restored)
+        return restored
+      }) },
+    })
   }
-  return <div className="app-shell">
+
+  function switchMode() {
+    setFilters(blankFilters)
+    persist({ ...session, mode: demo ? 'personal' : 'demo' })
+    toast(demo ? 'Switched to your own data' : 'Showing the fictional demo', { description: demo ? 'The demo is kept separately and untouched.' : 'Your own data is kept separately and untouched.' })
+    navigate('home')
+  }
+
+  const goal = (next: Goal | null) => { updateLedger({ ...ledger, goal: next }); setModal(null); toast.success(next ? 'Savings goal saved' : 'Savings goal removed') }
+  const budgets = (budget: number | null, categoryBudgets: CategoryBudgets) => { updateLedger({ ...ledger, budget, categoryBudgets }); setModal(null); toast.success('Budgets saved') }
+
+  return <div className="shell">
     <a className="skip-link" href="#main">Skip to content</a>
-    <aside className="sidebar" aria-label="MoneyWise workspace">
-      <button className="brand" onClick={() => navigate('Overview')} aria-label="MoneyWise overview">
-        <img width="39" height="39" src="/moneywise.svg" alt="" /><span>MoneyWise<small>Pocket money tracker</small></span>
-      </button>
-      <nav aria-label="Main navigation">
-        {navigation.map(({ name, icon: Icon }) => <button key={name} aria-current={page === name ? 'page' : undefined}
-          onClick={() => navigate(name)}><Icon size={19} /><span>{name}</span>{page === name && <i />}</button>)}
-      </nav>
-      <div className="sidebar-bottom">
-        <button className="workspace-switch" onClick={toggleDemo}><FlaskConical size={17} />{demo ? 'Switch to my data' : 'Load fictional demo'}</button>
-        <div className="sidebar-footer"><LockKeyhole size={14} /> Stored on this browser</div>
+    <header className="topbar">
+      <div className="topbar-inner">
+        <button type="button" className="brand" onClick={() => navigate('home')} aria-label="Sanchay home">
+          <img src="/sanchay.svg" width="32" height="32" alt="" />
+          <span>Sanchay</span>
+        </button>
+        <nav className="nav-desktop" aria-label="Main">
+          {pages.map(({ id, name }) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => navigate(id)}>{name}</button>)}
+        </nav>
+        <div className="topbar-actions">
+          <span className="today">{displayDate(today, true)}</span>
+          <button type="button" className={'mode-pill' + (demo ? ' demo' : '')} onClick={switchMode} title={demo ? 'Switch to your own data' : 'Load the fictional demo'}>
+            {demo ? <><FlaskConical size={14} aria-hidden="true" />Demo</> : <><UserRound size={14} aria-hidden="true" />My data</>}
+            <span className="sr-only">{demo ? ': switch to my data' : ': load fictional demo'}</span>
+          </button>
+          <button type="button" className="icon-btn" onClick={() => setModal({ kind: 'about' })} aria-label="About Sanchay and credits"><Info size={18} aria-hidden="true" /></button>
+          <button type="button" className="btn-primary add-desktop" onClick={() => openAdd()}><Plus size={17} aria-hidden="true" />New entry <kbd>N</kbd></button>
+        </div>
       </div>
-    </aside>
+    </header>
 
-    <main id="main" className="main">
-      <div className="topline">
-        <span className="edition">IAIB 2026</span>
-        <span className="current-date"><CalendarDays size={16} /> {displayDate(today, true)}</span>
+    {demo && <div className="demo-bar" role="note">
+      <p><FlaskConical size={15} aria-hidden="true" /><span><strong>Fictional demo</strong><span className="demo-more"> · Riya, Class 11. Every name and amount is made up.</span></span></p>
+      <div>
+        <button type="button" onClick={() => setModal({ kind: 'reset' })}><RotateCcw size={14} aria-hidden="true" />Reset demo</button>
+        <button type="button" onClick={switchMode}>Use my own data</button>
       </div>
-      <header className="hero">
-        <div><h1>{title}</h1><p>{subtitles[page]}</p></div>
-        <button className="button primary add-button" onClick={() => setModal({ kind: 'transaction' })}><Plus size={20} /> Add transaction</button>
-      </header>
-      {warning && <p className="form-error storage-warning" role="alert">{warning}</p>}
-      {demo && <div className="demo-banner">
-        <FlaskConical size={17} />
-        <span><strong>Fictional demo data</strong><span className="demo-description"> · Sample records for IAIB judging</span></span>
-        <button onClick={() => setModal({ kind: 'reset' })}><RotateCcw size={14} /> Reset demo</button>
-      </div>}
+    </div>}
+    {warning && <p className="storage-warning" role="alert">{warning}</p>}
 
-      {page === 'Overview' && <>
-        <div className="section-toolbar">
-          <div><h2>At a glance</h2><p>{period === 'month' ? new Intl.DateTimeFormat('en-IN', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(today)) : period === 'week' ? displayDate(shiftDay(today, -6)) + ' – ' + displayDate(today) : 'All recorded dates'}</p></div>
-          <div className="segmented" aria-label="Dashboard period">
-            {([['month', 'This month'], ['week', 'This week'], ['all', 'All time']] as const).map(([key, label]) =>
-              <button key={key} type="button" aria-pressed={period === key} onClick={() => setPeriod(key)}>{label}</button>)}
-          </div>
-        </div>
-        <Summary records={scope} allRecords={ledger.records} />
-        <div className="analysis-grid">
-          <SpendingChart records={scope} />
-          <GoalCard goal={ledger.goal} balance={balance} today={today} onEdit={() => setModal({ kind: 'goal' })} />
-        </div>
-        <section className="card panel transactions-panel">
-          <header className="panel-heading transactions-heading"><div><h2>Recent transactions</h2><p>Latest entries by date</p></div>
-            <button className="text-button" onClick={() => navigate('Transactions')}>View all <ArrowRight size={16} /></button>
-          </header>
-          <LedgerList records={recent} onEdit={edit} />
-        </section>
-      </>}
-
-      {page === 'Transactions' && <section className="card panel transactions-panel all-transactions">
-        <header className="panel-heading"><h2>Transaction history</h2></header>
-        <div className="filters">
-          <label>Search<div className="search-input"><Search size={16} /><input type="search" placeholder="Search transactions" value={filters.query} onChange={event => updateFilter('query', event.target.value)} /></div></label>
-          <div><label htmlFor="filter-category">Category</label><select id="filter-category" value={filters.category} onChange={event => updateFilter('category', event.target.value)}>
-            <option value="">All categories</option>
-            {Object.entries(categories).map(([kind, options]) => <optgroup key={kind} label={kind === 'income' ? 'Income' : 'Expenses'}>{options.map(category => <option key={category}>{category}</option>)}</optgroup>)}
-          </select></div>
-          <label>From<input type="date" value={filters.from} onChange={event => updateFilter('from', event.target.value)} /></label>
-          <label>To<input type="date" value={filters.to} onChange={event => updateFilter('to', event.target.value)} /></label>
-        </div>
-        <div className="filter-summary"><span aria-live="polite">{matches.length} {matches.length === 1 ? 'transaction' : 'transactions'}</span>
-          <button className="text-button" onClick={() => setFilters(blankFilters)}>Clear filters</button></div>
-        {dateError ? <p className="form-error" role="alert">Enter valid dates with the start on or before the end.</p> : <LedgerList records={matches} onEdit={edit} />}
-      </section>}
-
-      {page === 'Goals & budget' && <div className="goals-view">
-        <GoalCard goal={ledger.goal} balance={balance} today={today} onEdit={() => setModal({ kind: 'goal' })} />
-        <Planning ledger={ledger} monthRecords={monthRecords} today={today} onBudget={() => setModal({ kind: 'budget' })} />
-      </div>}
-
-      <div className="sr-only" role="status">{status}</div>
-      {modal?.kind === 'transaction' && <Modal title={modal.record ? 'Edit transaction' : 'Add transaction'} onClose={() => setModal(null)}>
-        <TransactionForm today={today} record={modal.record} onSave={saveRecord} onDelete={() => modal.record && setModal({ kind: 'delete', record: modal.record })} />
-      </Modal>}
-      {modal?.kind === 'delete' && <Modal title="Delete transaction?" onClose={() => setModal(null)}>
-        <p className="muted">Remove the {money(modal.record.paise)} {modal.record.category} record from {displayDate(modal.record.date, true)}?</p>
-        <div className="modal-actions">
-          <button className="button secondary" onClick={() => edit(modal.record)}>Cancel</button>
-          <button className="button danger" onClick={() => commitLedger({ ...ledger, records: ledger.records.filter(item => item.id !== modal.record.id) }, 'Transaction deleted.')}>Delete</button>
-        </div>
-      </Modal>}
-      {modal?.kind === 'goal' && <Modal title={ledger.goal ? 'Edit savings goal' : 'Set a savings goal'} onClose={() => setModal(null)}>
-        <GoalForm goal={ledger.goal} onSave={goal => commitLedger({ ...ledger, goal }, 'Savings goal saved.')} onRemove={() => commitLedger({ ...ledger, goal: null }, 'Savings goal removed.')} />
-      </Modal>}
-      {modal?.kind === 'budget' && <Modal title="Monthly budget" onClose={() => setModal(null)}>
-        <BudgetForm budget={ledger.budget} onSave={budget => commitLedger({ ...ledger, budget }, budget ? 'Monthly budget saved.' : 'Monthly budget removed.')} />
-      </Modal>}
-      {modal?.kind === 'reset' && <Modal title="Reset fictional demo?" onClose={() => setModal(null)}>
-        <p className="muted">Restore the sample transactions, savings goal and monthly budget. This replaces edits made in the demo workspace.</p>
-        <div className="modal-actions">
-          <button className="button secondary" onClick={() => setModal(null)}>Cancel</button>
-          <button className="button primary" onClick={() => {
-            commit({ ...session, demo: demoLedger(today) }, 'Fictional demo reset.')
-            setFilters(blankFilters)
-            setModal(null)
-          }}>Reset demo</button>
-        </div>
-      </Modal>}
+    <main id="main" tabIndex={-1}>
+      {page === 'home' && <Home ledger={ledger} today={today} demo={demo} onAdd={openAdd} onOpen={record => setModal({ kind: 'transaction', record })} onGoal={() => setModal({ kind: 'goal' })} navigate={navigate} />}
+      {page === 'history' && <History ledger={ledger} today={today} filters={filters} setFilters={setFilters} onOpen={record => setModal({ kind: 'transaction', record })} />}
+      {page === 'plan' && <Plan ledger={ledger} today={today} onGoal={() => setModal({ kind: 'goal' })} onBudget={() => setModal({ kind: 'budget' })} />}
+      {page === 'coach' && <Coach ledger={ledger} today={today} />}
+      <footer className="footer">
+        <p>Sanchay keeps everything in this browser. No account, no server, no tracking.</p>
+        <button type="button" className="link" onClick={() => setModal({ kind: 'about' })}>About &amp; credits</button>
+      </footer>
     </main>
+
+    <nav className="tabbar" aria-label="Main">
+      {pages.slice(0, 2).map(({ id, name, icon: Icon }) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={21} aria-hidden="true" /><span>{name}</span></button>)}
+      <button type="button" className="tab-add" onClick={() => openAdd()} aria-label="New entry"><Plus size={26} aria-hidden="true" /></button>
+      {pages.slice(2).map(({ id, name, icon: Icon }) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => navigate(id)}><Icon size={21} aria-hidden="true" /><span>{name}</span></button>)}
+    </nav>
+
+    <Dialog open={modal !== null} onOpenChange={open => { if (!open) setModal(null) }}>
+      {modal && <DialogContent size={modal.kind === 'about' ? 'lg' : 'md'} closeLabel="Close" className="sheet" aria-describedby={undefined}>
+        {modal.kind === 'transaction' && <TransactionForm key={modal.record?.id ?? 'new'} record={modal.record} preset={modal.preset} today={today} onSave={saveRecord} onDelete={() => modal.record && deleteRecord(modal.record)} />}
+        {modal.kind === 'goal' && <GoalForm goal={ledger.goal} today={today} onSave={goal} onRemove={() => goal(null)} />}
+        {modal.kind === 'budget' && <BudgetForm budget={ledger.budget} categoryBudgets={ledger.categoryBudgets} onSave={budgets} />}
+        {modal.kind === 'reset' && <>
+          <DialogHeader><DialogTitle className="dialog-title">Reset the fictional demo?</DialogTitle>
+            <DialogDescription>This restores Riya's sample entries, goal and budgets. Your own data is not affected.</DialogDescription></DialogHeader>
+          <DialogFooter className="form-footer">
+            <Button variant="ghost" onClick={() => setModal(null)}>Cancel</Button>
+            <Button size="lg" onClick={() => { persist({ ...session, demo: demoLedger(today) }); setFilters(blankFilters); setModal(null); toast.success('Demo reset') }}>Reset demo</Button>
+          </DialogFooter>
+        </>}
+        {modal.kind === 'about' && <About />}
+      </DialogContent>}
+    </Dialog>
+    <Toaster position="bottom-center" label="Notifications" closeLabel="Dismiss" offset={88} />
   </div>
+}
+
+function About() {
+  return <>
+    <DialogHeader>
+      <DialogTitle className="dialog-title">About Sanchay</DialogTitle>
+      <DialogDescription>Sanchay (सञ्चय, "saving up") is a pocket-money and savings tracker for students, built for IAIB 2026.</DialogDescription>
+    </DialogHeader>
+    <DialogBody className="about">
+      <h3>Privacy</h3>
+      <p>Your entries are stored only in this browser's local storage. There is no login, server, analytics or paid API. The money coach is fixed, explainable rules that run on this device.</p>
+      <h3>Credits</h3>
+      <p>Interface components built with <strong>Vyrn UI</strong>, an independently developed component library by the creator of Sanchay (MIT licence). Dialog, toast, segmented control, progress, number ticker, badge and button are vendored from Vyrn's source; see <code>docs/VYRN.md</code>.</p>
+      <ul className="credits">
+        <li><strong>React</strong> and <strong>React DOM</strong>: interface (MIT)</li>
+        <li><strong>Radix UI</strong> Dialog and Slot: accessible primitives used by Vyrn (MIT)</li>
+        <li><strong>Motion</strong>: animation for Vyrn components (MIT)</li>
+        <li><strong>Tailwind CSS</strong>, <strong>clsx</strong>, <strong>tailwind-merge</strong>, <strong>class-variance-authority</strong>: styling of Vyrn components (MIT)</li>
+        <li><strong>Lucide</strong>: icons (ISC)</li>
+        <li><strong>Fraunces</strong> by Undercase Type and <strong>Manrope</strong> by Mikhail Sharanda, self-hosted through Fontsource (SIL Open Font Licence)</li>
+        <li><strong>Vite</strong>, <strong>TypeScript</strong>, <strong>Vitest</strong> and <strong>Playwright</strong>: build and tests</li>
+        <li>Built with help from <strong>OpenAI Codex</strong> (first version) and <strong>Claude Code</strong> by Anthropic (redesign). No AI runs inside the app.</li>
+      </ul>
+      <p className="muted">All demo names and amounts are fictional.</p>
+    </DialogBody>
+  </>
 }

@@ -1,109 +1,179 @@
-import { useEffect, useRef, useState } from 'react'
-import type { FormEvent, ReactNode } from 'react'
-import { X } from 'lucide-react'
-import { categories, parsePaise, transactionError, validDate } from './finance'
-import type { Draft, Goal, Transaction } from './finance'
+import { useRef, useState } from 'react'
+import type { FormEvent } from 'react'
+import { Trash2 } from 'lucide-react'
+import { categories, goalError, MIN_DATE, parsePaise, shiftDay, transactionError } from './finance'
+import type { CategoryBudgets, Draft, Goal, Kind, Transaction } from './finance'
+import { SegmentedControl } from './vyrn/ui/segmented-control'
+import { Button } from './vyrn/ui/button'
+import { DialogBody, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './vyrn/ui/dialog'
+import { CategoryIcon } from './ui'
 
-export function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null)
-  useEffect(() => {
-    if (!ref.current?.open) ref.current?.showModal()
-  }, [])
-  return <dialog ref={ref} aria-labelledby="modal-title" onClose={onClose} onCancel={event => { event.preventDefault(); onClose() }}>
-    <div className="modal-heading">
-      <h2 id="modal-title">{title}</h2>
-      <button type="button" className="icon-button" aria-label="Close dialog" onClick={onClose}><X size={21} /></button>
-    </div>
-    {children}
-  </dialog>
-}
+/** Paise to an editable rupee string without needless ".00". */
+export const toInput = (paise: number) => (paise % 100 ? (paise / 100).toFixed(2) : String(paise / 100))
 
-export function TransactionForm({ record, today, onSave, onDelete }: {
+const kindItems = [{ value: 'expense', label: 'Expense' }, { value: 'income', label: 'Income' }]
+
+export function TransactionForm({ record, preset, today, onSave, onDelete }: {
   record?: Transaction
+  preset?: { kind: Kind; category?: string }
   today: string
   onSave: (record: Transaction) => void
   onDelete: () => void
 }) {
   const [draft, setDraft] = useState<Draft>(record
-    ? { ...record, amount: (record.paise / 100).toFixed(2) }
-    : { kind: 'expense', amount: '', date: today, category: '', note: '' })
+    ? { kind: record.kind, date: record.date, category: record.category, note: record.note, amount: toInput(record.paise) }
+    : { kind: preset?.kind ?? 'expense', amount: '', date: today, category: preset?.category ?? '', note: '' })
+  const [error, setError] = useState('')
+  const amountRef = useRef<HTMLInputElement>(null)
+  const yesterday = shiftDay(today, -1)
+  // Editing an old record that was saved with a future date must still be possible.
+  const maxDate = record && record.date > today ? record.date : today
+
+  function submit(event: FormEvent) {
+    event.preventDefault()
+    const validation = transactionError(draft, maxDate)
+    setError(validation)
+    if (validation) {
+      if (/amount/.test(validation)) amountRef.current?.focus()
+      return
+    }
+    const { kind, date, category, note } = draft
+    onSave({ id: record?.id ?? crypto.randomUUID(), kind, date, category, note: note.trim(), paise: parsePaise(draft.amount)!, createdAt: record?.createdAt ?? Date.now() })
+  }
+
+  return <form onSubmit={submit} noValidate className="sheet-form">
+    <DialogHeader>
+      <DialogTitle className="dialog-title">{record ? 'Edit entry' : 'New entry'}</DialogTitle>
+      <DialogDescription className="sr-only">Amount, category and date are required. The note is optional.</DialogDescription>
+    </DialogHeader>
+    <DialogBody className="form-body">
+      <SegmentedControl label="Entry type" items={kindItems} value={draft.kind} fullWidth
+        onValueChange={value => setDraft(current => ({ ...current, kind: value as Kind, category: current.kind === value ? current.category : '' }))} />
+
+      <label className={'amount-field ' + draft.kind}>
+        <span className="field-label">Amount</span>
+        <span className="amount-input"><span aria-hidden="true">₹</span>
+          <input ref={amountRef} autoFocus={!record} inputMode="decimal" autoComplete="off" enterKeyHint="done" maxLength={14} placeholder="0"
+            aria-invalid={/amount/.test(error) || undefined} value={draft.amount} onChange={event => setDraft({ ...draft, amount: event.target.value })} />
+        </span>
+      </label>
+
+      <fieldset className="chips-field">
+        <legend className="field-label">Category</legend>
+        <div className="chip-grid">
+          {categories[draft.kind].map(category => <label key={category} className="chip">
+            <input type="radio" name="category" value={category} checked={draft.category === category} onChange={() => setDraft({ ...draft, category })} />
+            <span><CategoryIcon category={category} size={16} />{category.replace(' expense', '').replace(' income', '')}</span>
+          </label>)}
+        </div>
+      </fieldset>
+
+      <fieldset className="chips-field">
+        <legend className="field-label">Date</legend>
+        <div className="date-row">
+          <button type="button" className="chip-button" aria-pressed={draft.date === today} onClick={() => setDraft({ ...draft, date: today })}>Today</button>
+          <button type="button" className="chip-button" aria-pressed={draft.date === yesterday} onClick={() => setDraft({ ...draft, date: yesterday })}>Yesterday</button>
+          <label className="date-input"><span className="sr-only">Date</span>
+            <input type="date" min={MIN_DATE} max={maxDate} value={draft.date} onChange={event => setDraft({ ...draft, date: event.target.value })} />
+          </label>
+        </div>
+      </fieldset>
+
+      <label className="text-field"><span className="field-label">Note <small>optional</small></span>
+        <input maxLength={140} placeholder={draft.kind === 'expense' ? 'Canteen lunch, metro card…' : 'Pocket money, birthday gift…'} value={draft.note} onChange={event => setDraft({ ...draft, note: event.target.value })} />
+      </label>
+      {error && <p className="form-error" role="alert">{error}</p>}
+    </DialogBody>
+    <DialogFooter className="form-footer">
+      {record && <Button type="button" variant="ghost" className="delete-button" onClick={onDelete}><Trash2 aria-hidden="true" />Delete</Button>}
+      <Button type="submit" size="lg" className="submit-button">{record ? 'Save changes' : draft.kind === 'expense' ? 'Add expense' : 'Add income'}</Button>
+    </DialogFooter>
+  </form>
+}
+
+export function GoalForm({ goal, today, onSave, onRemove }: { goal: Goal | null; today: string; onSave: (goal: Goal) => void; onRemove: () => void }) {
+  const [name, setName] = useState(goal?.name ?? '')
+  const [amount, setAmount] = useState(goal ? toInput(goal.target) : '')
+  const [date, setDate] = useState(goal?.date ?? shiftDay(today, 60))
   const [error, setError] = useState('')
   function submit(event: FormEvent) {
     event.preventDefault()
-    const validation = transactionError(draft)
+    const validation = goalError(name, amount, date, today, goal?.date)
     setError(validation)
-    if (validation) return
-    const { kind, date, category, note } = draft
-    onSave({ id: record?.id ?? crypto.randomUUID(), kind, date, category, note: note.trim(), paise: parsePaise(draft.amount)! })
+    if (!validation) onSave({ name: name.trim(), target: parsePaise(amount)!, date })
   }
-  return <form onSubmit={submit} noValidate>
-    <div className="segmented kind-picker" aria-label="Transaction type">
-      {(['expense', 'income'] as const).map(kind => <button key={kind} type="button" aria-pressed={draft.kind === kind}
-        onClick={() => setDraft({ ...draft, kind, category: draft.kind === kind ? draft.category : '' })}>{kind === 'expense' ? 'Expense' : 'Income'}</button>)}
-    </div>
-    <div className="form-fields">
-      <label>Amount (₹)<input required inputMode="decimal" maxLength={12} placeholder="0.00" value={draft.amount} onChange={event => setDraft({ ...draft, amount: event.target.value })} /></label>
-      <label>Date<input required type="date" value={draft.date} onChange={event => setDraft({ ...draft, date: event.target.value })} /></label>
-      <div className="full-field"><label htmlFor="transaction-category">Category</label><select id="transaction-category" required value={draft.category} onChange={event => setDraft({ ...draft, category: event.target.value })}>
-        <option value="">Choose a category</option>
-        {categories[draft.kind].map(category => <option key={category}>{category}</option>)}
-      </select></div>
-      <label className="full-field">Note <span className="optional">(optional)</span><input maxLength={140} placeholder="What was it for?" value={draft.note} onChange={event => setDraft({ ...draft, note: event.target.value })} /></label>
-    </div>
-    {error && <p className="form-error" role="alert">{error}</p>}
-    <div className="modal-actions">
-      {record && <button type="button" className="button danger-text" onClick={onDelete}>Delete transaction</button>}
-      <button className="button primary" type="submit">{record ? 'Save changes' : 'Add transaction'}</button>
-    </div>
+  return <form onSubmit={submit} noValidate className="sheet-form">
+    <DialogHeader>
+      <DialogTitle className="dialog-title">{goal ? 'Edit savings goal' : 'Set a savings goal'}</DialogTitle>
+      <DialogDescription>Progress counts your whole balance. Sanchay works out how much to put aside each day.</DialogDescription>
+    </DialogHeader>
+    <DialogBody className="form-body">
+      <label className="text-field"><span className="field-label">Goal name</span>
+        <input maxLength={60} placeholder="New bicycle, school trip…" value={name} onChange={event => setName(event.target.value)} />
+      </label>
+      <div className="two-up">
+        <label className="text-field"><span className="field-label">Target amount (₹)</span>
+          <input inputMode="decimal" maxLength={14} placeholder="5000" value={amount} onChange={event => setAmount(event.target.value)} />
+        </label>
+        <label className="text-field"><span className="field-label">Target date</span>
+          <input type="date" min={today} value={date} onChange={event => setDate(event.target.value)} />
+        </label>
+      </div>
+      {error && <p className="form-error" role="alert">{error}</p>}
+    </DialogBody>
+    <DialogFooter className="form-footer">
+      {goal && <Button type="button" variant="ghost" className="delete-button" onClick={onRemove}>Remove goal</Button>}
+      <Button type="submit" size="lg" className="submit-button">Save goal</Button>
+    </DialogFooter>
   </form>
 }
 
-export function GoalForm({ goal, onSave, onRemove }: { goal: Goal | null; onSave: (goal: Goal) => void; onRemove: () => void }) {
+export function BudgetForm({ budget, categoryBudgets, onSave }: {
+  budget: number | null
+  categoryBudgets: CategoryBudgets
+  onSave: (budget: number | null, categoryBudgets: CategoryBudgets) => void
+}) {
+  const [total, setTotal] = useState(budget ? toInput(budget) : '')
+  const [limits, setLimits] = useState<Record<string, string>>(() =>
+    Object.fromEntries(categories.expense.map(category => [category, categoryBudgets[category] ? toInput(categoryBudgets[category]!) : ''])))
   const [error, setError] = useState('')
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent) {
     event.preventDefault()
-    const fields = new FormData(event.currentTarget)
-    const name = String(fields.get('name')).trim()
-    const target = parsePaise(String(fields.get('amount')))
-    const date = String(fields.get('date'))
-    if (!name || target === null || !validDate(date)) {
-      setError('Enter a goal name, a valid target date, and an amount from ₹0.01 to ₹9,99,999.99.')
-      return
+    const overall = total.trim() ? parsePaise(total) : null
+    if (total.trim() && overall === null) return setError('Enter a monthly budget from ₹0.01 to ₹9,99,999.99, or leave it blank.')
+    const next: CategoryBudgets = {}
+    for (const category of categories.expense) {
+      const value = limits[category].trim()
+      if (!value) continue
+      const paise = parsePaise(value)
+      if (paise === null) return setError(`Enter a valid limit for ${category}, or leave it blank.`)
+      next[category] = paise
     }
-    onSave({ name, target, date })
+    const sum = Object.values(next).reduce<number>((a, b) => a + (b ?? 0), 0)
+    if (overall !== null && sum > overall) return setError(`Category limits add up to ₹${(sum / 100).toLocaleString('en-IN')}, more than the monthly budget.`)
+    onSave(overall, next)
   }
-  return <form onSubmit={submit} noValidate>
-    <div className="form-fields">
-      <label className="full-field">Goal name<input required name="name" maxLength={60} placeholder="What are you saving for?" defaultValue={goal?.name} /></label>
-      <label>Target amount (₹)<input required name="amount" inputMode="decimal" maxLength={12} defaultValue={goal ? (goal.target / 100).toFixed(2) : ''} /></label>
-      <label>Target date<input required name="date" type="date" defaultValue={goal?.date} /></label>
-    </div>
-    {error && <p className="form-error" role="alert">{error}</p>}
-    <p className="muted">Savings progress uses your current balance across all transactions.</p>
-    <div className="modal-actions">
-      {goal && <button type="button" className="button danger-text" onClick={onRemove}>Remove goal</button>}
-      <button className="button primary" type="submit">Save goal</button>
-    </div>
-  </form>
-}
-
-export function BudgetForm({ budget, onSave }: { budget: number | null; onSave: (budget: number | null) => void }) {
-  const [error, setError] = useState('')
-  function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const amount = parsePaise(String(new FormData(event.currentTarget).get('amount')))
-    if (amount === null) {
-      setError('Enter a budget from ₹0.01 to ₹9,99,999.99 with up to two decimal places.')
-      return
-    }
-    onSave(amount)
-  }
-  return <form onSubmit={submit} noValidate>
-    <label>Monthly spending limit (₹)<input required name="amount" inputMode="decimal" maxLength={12} defaultValue={budget ? (budget / 100).toFixed(2) : ''} /></label>
-    {error && <p className="form-error" role="alert">{error}</p>}
-    <div className="modal-actions">
-      {budget && <button type="button" className="button danger-text" onClick={() => onSave(null)}>Remove budget</button>}
-      <button className="button primary" type="submit">Save budget</button>
-    </div>
+  return <form onSubmit={submit} noValidate className="sheet-form">
+    <DialogHeader>
+      <DialogTitle className="dialog-title">Monthly budgets</DialogTitle>
+      <DialogDescription>Limits reset on the 1st of every month. Leave a field blank for no limit.</DialogDescription>
+    </DialogHeader>
+    <DialogBody className="form-body">
+      <label className="text-field"><span className="field-label">Total monthly spending limit (₹)</span>
+        <input inputMode="decimal" maxLength={14} placeholder="No limit" value={total} onChange={event => setTotal(event.target.value)} />
+      </label>
+      <fieldset className="limit-list">
+        <legend className="field-label">Category limits (₹)</legend>
+        {categories.expense.map(category => <label key={category} className="limit-row">
+          <span><CategoryIcon category={category} size={16} />{category}</span>
+          <input inputMode="decimal" maxLength={14} placeholder="—" aria-label={`${category} limit`} value={limits[category]}
+            onChange={event => setLimits({ ...limits, [category]: event.target.value })} />
+        </label>)}
+      </fieldset>
+      {error && <p className="form-error" role="alert">{error}</p>}
+    </DialogBody>
+    <DialogFooter className="form-footer">
+      <Button type="submit" size="lg" className="submit-button">Save budgets</Button>
+    </DialogFooter>
   </form>
 }

@@ -1,0 +1,97 @@
+/* Sanchay <-> Vyrn glue. Hand-written for Sanchay (not generated).
+
+   Vyrn components read shadcn-style semantic tokens (--background, --primary, ...) plus Vyrn's
+   own extension tokens (--signal, --success, elevation shadows, motion). As in Aarogya, those
+   tokens are mapped onto the app's own palette instead of installing Vyrn's Ember theme, so the
+   components look like Sanchay: warm ivory paper, forest-green ink, terracotta for spending. */
+
+@layer sanchay {
+  :root {
+    --background: var(--paper);
+    --foreground: var(--ink);
+    --card: var(--paper-2);
+    --card-foreground: var(--ink);
+    --popover: var(--paper-2);
+    --popover-foreground: var(--ink);
+    --primary: var(--forest);
+    --primary-foreground: var(--on-forest);
+    --secondary: var(--paper-3);
+    --secondary-foreground: var(--ink);
+    --muted: var(--paper-3);
+    --muted-foreground: var(--ink-2);
+    --accent: var(--paper-3);
+    --accent-foreground: var(--ink);
+    --destructive: var(--danger);
+    --destructive-foreground: #fff;
+    --border: var(--line);
+    --input: var(--line-strong);
+    --ring: var(--focus);
+    /* Vyrn's live/attention tone. In Sanchay that is growth: the savings green. */
+    --signal: var(--forest-2);
+    --signal-foreground: #fff;
+    --success: var(--forest-2);
+    --success-foreground: #fff;
+    --warning: var(--brass);
+    --warning-foreground: #fff;
+
+    --overlay-shadow: 0 0 0 1px rgb(40 32 16 / 0.07), 0 2px 4px -1px rgb(40 32 16 / 0.06), 0 8px 16px -4px rgb(40 32 16 / 0.08), 0 24px 48px -12px rgb(40 32 16 / 0.2);
+    --elev-xs: 0 0 0 1px rgb(40 32 16 / 0.08), 0 1px 2px rgb(40 32 16 / 0.05);
+    --elev-sm: 0 0 0 1px rgb(40 32 16 / 0.08), 0 1px 2px rgb(40 32 16 / 0.04), 0 2px 4px -1px rgb(40 32 16 / 0.06);
+    --elev-md: 0 0 0 1px rgb(40 32 16 / 0.08), 0 1px 2px rgb(40 32 16 / 0.04), 0 4px 8px -2px rgb(40 32 16 / 0.06), 0 12px 24px -6px rgb(40 32 16 / 0.1);
+    --elev-lg: 0 0 0 1px rgb(40 32 16 / 0.08), 0 2px 4px -1px rgb(40 32 16 / 0.06), 0 8px 16px -4px rgb(40 32 16 / 0.08), 0 24px 48px -12px rgb(40 32 16 / 0.2);
+    --raised: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 -2px 0 rgb(0 0 0 / 0.2), 0 1px 2px rgb(40 32 16 / 0.16);
+    --inset: inset 0 1px 2px rgb(40 32 16 / 0.08);
+    --highlight: inset 0 1px 0 rgb(255 255 255 / 0.7);
+    --duration-fast: 120ms;
+    --duration-base: 200ms;
+    --duration-slow: 320ms;
+  }
+
+  /* No Tailwind preflight (Sanchay styles its own elements). Vyrn components assume a few
+     preflight resets; apply them only to Vyrn-rendered elements, at zero specificity. */
+  :where([data-slot]),
+  :where([data-slot])::before,
+  :where([data-slot])::after {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+    border-color: var(--border);
+  }
+  :where(button[data-slot]) {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+  }
+  :where([data-slot="dialog-title"], [data-slot="dialog-description"]) {
+    margin: 0;
+  }
+}
+
+/* shadcn token -> utility mapping. Radii follow Sanchay's softer shapes. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 20px;
+  --font-sans: var(--font-ui);
+}
