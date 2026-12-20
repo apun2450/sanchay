@@ -48,3 +48,27 @@ test('works offline after the first visit and is installable', async ({ page, co
   expect(manifest.display).toBe('standalone')
   expect(manifest.icons.some((icon: { purpose?: string }) => icon.purpose === 'maskable')).toBe(true)
 })
+
+test('dark mode follows the device, can be switched, is remembered and passes axe', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await page.setViewportSize({ width: 390, height: 900 })
+  await page.goto('/')
+  const bg = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+  expect(await bg()).toBe('rgb(16, 15, 14)')
+  for (const hash of ['#/', '#/history', '#/plan', '#/coach']) {
+    await page.goto('/' + hash)
+    await page.waitForTimeout(300)
+    await scan(page, 'dark ' + hash)
+  }
+  await page.goto('/')
+  await page.getByRole('button', { name: 'New entry' }).filter({ visible: true }).first().click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.waitForTimeout(400)
+  await scan(page, 'dark entry dialog')
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Use light mode' }).click()
+  expect(await bg()).toBe('rgb(246, 244, 241)')
+  await page.reload()
+  expect(await bg()).toBe('rgb(246, 244, 241)')
+  await expect(page.getByRole('button', { name: 'Use dark mode' })).toBeVisible()
+})

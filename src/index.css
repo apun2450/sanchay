@@ -26,6 +26,7 @@
 [data-slot="toaster-list"] { width: min(356px, calc(100vw - 32px)) !important; }
 
 /* Vyrn lightens a primary button on hover and press by mixing it towards the page colour.
-   With our mid green that drops white text below 4.5:1, so hover and press darken instead. */
-[data-slot="button"][data-variant="primary"]:hover:not(:disabled):not([aria-disabled="true"]) { background-color: color-mix(in oklab, var(--primary) 86%, black); }
-[data-slot="button"][data-variant="primary"]:active:not(:disabled):not([aria-disabled="true"]) { background-color: color-mix(in oklab, var(--primary) 76%, black); }
+   With our mid green that drops white text below 4.5:1, so hover and press darken instead
+   (and lighten in dark mode, where the text on green is dark). */
+[data-slot="button"][data-variant="primary"]:hover:not(:disabled):not([aria-disabled="true"]) { background-color: color-mix(in oklab, var(--primary) 86%, var(--hover-mix)); }
+[data-slot="button"][data-variant="primary"]:active:not(:disabled):not([aria-disabled="true"]) { background-color: color-mix(in oklab, var(--primary) 76%, var(--hover-mix)); }

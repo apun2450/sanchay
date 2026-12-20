@@ -91,6 +91,12 @@ To keep a copy, open the (i) button at the top and press
 "Restore from backup".
 
 
+DARK MODE
+
+Sanchay follows your phone's light or dark setting.
+Tap the sun or moon button at the top to switch.
+
+
 PUT IT ON YOUR PHONE'S HOME SCREEN
 
 Open the link on your phone and choose "Add to Home

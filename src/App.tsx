@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Download, House, Info, Lightbulb, List, Plus, Target, Upload } from 'lucide-react'
+import { Download, House, Info, Lightbulb, List, Moon, Plus, Sun, Target, Upload } from 'lucide-react'
 import { dateKey, MAX_RECORDS, money } from './finance'
 import type { CategoryBudgets, Filters, Goal, Kind, Ledger, Transaction } from './finance'
 import { backupJson, demoLedger, loadSession, parseBackup, parseSession, saveSession, STORAGE_KEY } from './storage'
@@ -10,6 +10,7 @@ import { BudgetForm, GoalForm, TransactionForm } from './Forms'
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from './vyrn/ui/dialog'
 import { Button } from './vyrn/ui/button'
 import { toast, Toaster } from './vyrn/ui/toast'
+import { useTheme } from './theme'
 
 const pages = [
   { id: 'home', name: 'Home', icon: House },
@@ -29,6 +30,7 @@ const pageFromHash = (): Page => {
 }
 
 export function App() {
+  const { theme, toggle: toggleTheme } = useTheme()
   const [today, setToday] = useState(() => dateKey())
   const [initial] = useState(() => loadSession({ getItem: key => window.localStorage.getItem(key) }, today))
   const [session, setSession] = useState(initial.session)
@@ -167,6 +169,9 @@ export function App() {
           {pages.map(({ id, name }) => <button key={id} type="button" aria-current={page === id ? 'page' : undefined} onClick={() => navigate(id)}>{name}</button>)}
         </nav>
         <div className="topbar-tools">
+          <button type="button" className="icon-btn" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Use light mode' : 'Use dark mode'} title={theme === 'dark' ? 'Light mode' : 'Dark mode'}>
+            {theme === 'dark' ? <Sun size={20} aria-hidden="true" /> : <Moon size={20} aria-hidden="true" />}
+          </button>
           <button type="button" className="icon-btn" onClick={() => setModal({ kind: 'about' })} aria-label="About Sanchay and credits"><Info size={20} aria-hidden="true" /></button>
           <button type="button" className="btn primary add-desktop" onClick={() => openAdd()} title="Shortcut: N"><Plus size={18} aria-hidden="true" />New entry</button>
         </div>

@@ -14,7 +14,7 @@
     --popover: var(--surface);
     --popover-foreground: var(--ink);
     --primary: var(--green);
-    --primary-foreground: #fff;
+    --primary-foreground: var(--on-green);
     --secondary: var(--surface-2);
     --secondary-foreground: var(--ink);
     --muted: var(--surface-2);
@@ -22,17 +22,17 @@
     --accent: var(--surface-2);
     --accent-foreground: var(--ink);
     --destructive: var(--red);
-    --destructive-foreground: #fff;
+    --destructive-foreground: var(--on-red);
     --border: var(--line-2);
     --input: var(--line-2);
     --ring: var(--focus);
     /* Vyrn's live/attention tone. In Sanchay that is growth: the savings green. */
     --signal: var(--green);
-    --signal-foreground: #fff;
+    --signal-foreground: var(--on-green);
     --success: var(--green);
-    --success-foreground: #fff;
-    --warning: #b86e00;
-    --warning-foreground: #fff;
+    --success-foreground: var(--on-green);
+    --warning: var(--warning-fill);
+    --warning-foreground: var(--on-warning);
 
     --overlay-shadow: 0 0 0 1px rgb(20 25 26 / 0.07), 0 2px 4px -1px rgb(20 25 26 / 0.06), 0 8px 16px -4px rgb(20 25 26 / 0.08), 0 24px 48px -12px rgb(20 25 26 / 0.2);
     --elev-xs: 0 0 0 1px rgb(20 25 26 / 0.08), 0 1px 2px rgb(20 25 26 / 0.05);
