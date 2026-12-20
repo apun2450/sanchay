@@ -19,7 +19,7 @@
 
 /* Vyrn's DialogTitle sets its own size as a utility, which outranks the sanchay layer.
    Unlayered, this restores Sanchay's dialog title size. */
-[data-slot="dialog-title"].sheet-title { font-size: 1.3rem; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; }
+[data-slot="dialog-title"].sheet-title { font-size: 1.45rem; font-weight: 800; line-height: 1.2; letter-spacing: -.03em; }
 
 /* Vyrn's Toaster uses one offset for every edge. Ours is 88px to clear the phone tab bar,
    which would also squeeze toasts to 184px wide on a 360px phone, so the width keeps a 16px side margin. */

@@ -102,7 +102,7 @@ WHO MADE IT AND WITH WHAT
 
 - Screens and buttons: Vyrn UI, a component library made
   by the creator of Sanchay.
-- Font: Hind, by Indian Type Foundry.
+- Fonts: Inter and Noto Sans Devanagari.
 - Icons: Lucide.
 - Built with React, TypeScript and Vite.
 - AI help: OpenAI Codex helped with the first version and

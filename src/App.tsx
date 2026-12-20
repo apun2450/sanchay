@@ -258,7 +258,7 @@ function About({ entries, onBackup, onRestore }: { entries: number; onBackup: ()
         <li><strong>Motion</strong>: animation for Vyrn components (MIT)</li>
         <li><strong>Tailwind CSS</strong>, <strong>clsx</strong>, <strong>tailwind-merge</strong>, <strong>class-variance-authority</strong>: styling of Vyrn components (MIT)</li>
         <li><strong>Lucide</strong>: icons (ISC)</li>
-        <li><strong>Hind</strong> by Indian Type Foundry, self-hosted through Fontsource (SIL Open Font Licence)</li>
+        <li><strong>Inter</strong> by Rasmus Andersson and <strong>Noto Sans Devanagari</strong> by Google, self-hosted through Fontsource (SIL Open Font Licence)</li>
         <li><strong>Vite</strong>, <strong>TypeScript</strong>, <strong>Vitest</strong>, <strong>Playwright</strong> and <strong>axe-core</strong>: build, tests and accessibility checks</li>
         <li>Built with help from <strong>OpenAI Codex</strong> (first version) and <strong>Claude Code</strong> by Anthropic (redesign). No AI runs inside the app.</li>
       </ul>

@@ -27,7 +27,7 @@ export function GoalPanel({ goal, balance, today, onEdit, detailed = false }: { 
   if (!goal) return <section className="card goal goal-empty" aria-labelledby="goal-heading">
     <h2 id="goal-heading">Savings goal</h2>
     <p>Pick something you want, its price and a date. Sanchay works out how much to put aside each day.</p>
-    <button type="button" className="btn on-green" onClick={onEdit}>Set a savings goal</button>
+    <button type="button" className="btn primary" onClick={onEdit}>Set a savings goal</button>
   </section>
   const progress = goalProgress(goal, balance, today)
   const stops = milestones(goal, balance)
@@ -150,7 +150,7 @@ export function Home({ ledger, today, demo, onAdd, onOpen, onGoal, navigate }: {
 
   return <div className="home">
     <div className="col-main">
-      <section className="card balance-card" aria-labelledby="balance-heading">
+      <section className={'card balance-card' + (balance < 0 ? ' negative' : '')} aria-labelledby="balance-heading">
         <h1 className="sr-only">Home</h1>
         <h2 className="balance-label" id="balance-heading">Balance</h2>
         <Balance value={balance} />

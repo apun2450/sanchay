@@ -47,10 +47,11 @@ A [two-minute demo script](docs/demo-script.md) walks through all six requiremen
 
 Sanchay is meant to feel like an app a student already trusts with money, not a themed website. An earlier version used a "bank passbook" look: cream paper, a serif typeface, monospace capitals and rubber stamps. That combination is now one of the commonest signs of an AI-generated interface, so it was removed. The fix followed a published checklist of AI design tells ([avoid-ai-design](https://github.com/funboy322/avoid-ai-design)), with the author's Aarogya app as the reference for tone.
 
-- **One typeface:** **Hind**, from Indian Type Foundry. It covers Latin and Devanagari, so the सञ्चय wordmark matches. Labels are in sentence case. There are no tracked capitals or monospace labels.
-- **Neutral ground:** a light grey background, white surfaces and plain list rows grouped by day, like a payments app.
+- **Confident type:** **Inter**, with **Noto Sans Devanagari** for the सञ्चय wordmark. Figures and headings are heavy and tight, so the numbers that matter read first. Labels are in sentence case, with no tracked capitals or monospace labels.
+- **One strong moment:** the balance sits in big white figures on a single deep-green card (it turns red if the balance goes below zero). Everything else is a plain white card on a warm off-white ground, with list rows grouped by day, like a payments app.
 - **Colour only where it means something:** green for money in, savings and the main button; blue for spending in charts (checked against green for colour-blind readers); red only when something is over a budget or limit, always with words. Spending amounts in lists stay in normal ink, the way payment apps show "paid".
-- **No decoration:** no gradients, glass, count-up numbers, paper textures or icon chips.
+- **Big touch targets:** Quick add is a row of large tiles, buttons are at least 44 px tall, and white text on the balance card keeps at least 4.5:1 contrast.
+- **No decoration for its own sake:** no glass, count-up numbers or paper textures.
 - **Mobile:** one column, a bottom tab bar with a centre **+** button, and dialogs that open as bottom sheets.
 
 Accessibility: every page and dialog passes an automated **axe** WCAG 2.1 AA scan at phone and desktop widths (`tests/a11y.spec.ts`). Semantic headings, labelled form fields, visible focus rings, `role="progressbar"` with values, and colour never used alone (signs, words and icon shapes carry meaning). Every chart has a data table for screen readers.
@@ -66,7 +67,7 @@ Accessibility: every page and dialog passes an automated **axe** WCAG 2.1 AA sca
 | Component primitives (via Vyrn) | Radix UI Dialog and Slot, class-variance-authority, clsx, tailwind-merge, Motion |
 | Styling | Hand-written CSS (`src/styles.css`); Tailwind CSS v4 only for the vendored Vyrn components (no preflight, own cascade layer) |
 | Icons | Lucide React |
-| Font (self-hosted via Fontsource, SIL Open Font Licence) | Hind by Indian Type Foundry |
+| Fonts (self-hosted via Fontsource, SIL Open Font Licence) | Inter (Rasmus Andersson), Noto Sans Devanagari (Google) |
 | Charts | Hand-drawn SVG in `src/Charts.tsx` (no chart library) |
 | Tests | Vitest (unit), Playwright (browser), axe-core (accessibility) |
 | Hosting | Vercel (static) |
@@ -161,4 +162,4 @@ Any static host works: upload `dist/` after `npm run build`.
 
 This repository is public so that IAIB 2026 judges can review it. That does not make the code free to use. Please do not copy, reuse, modify or republish Sanchay's code, design or content, in whole or in part, without written permission from the author. Viewing it here is fine.
 
-Third-party parts keep their own licences: vendored Vyrn UI files are MIT licensed (see `src/vyrn/LICENSE`). The Hind font is under the SIL Open Font Licence; Lucide icons under ISC; React, Radix, Motion, Tailwind, clsx, tailwind-merge and class-variance-authority under MIT.
+Third-party parts keep their own licences: vendored Vyrn UI files are MIT licensed (see `src/vyrn/LICENSE`). The Inter and Noto Sans Devanagari fonts are under the SIL Open Font Licence; Lucide icons under ISC; React, Radix, Motion, Tailwind, clsx, tailwind-merge and class-variance-authority under MIT.
